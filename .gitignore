@@ -1,0 +1,13 @@
+# Enfusion files created by Workbench
+*.rdb
+UserMaps.desc
+
+# Never ignore .meta files: they hold the resource GUIDs.
+
+# Editors and OS
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Claude Code, per machine
+.claude/settings.local.json
