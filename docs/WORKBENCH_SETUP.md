@@ -175,6 +175,8 @@ if (database)
 
 Publish only the `addon` project (grey preview), never `dev` (red preview).
 
+The summary and description for the workshop are in [workshop/DESCRIPTION.md](workshop/DESCRIPTION.md).
+
 | Image | Use |
 |---|---|
 | `addon/thumbnail.png` | Mod preview, 512 x 512 |

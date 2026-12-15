@@ -1,0 +1,39 @@
+# Workshop text
+
+Copy the two blocks into the publish dialog. The text describes the mod as planned, so publish it only after the tests in [WORKBENCH_SETUP.md](../WORKBENCH_SETUP.md). Check these two claims in particular and remove them if they do not hold: turning vehicles into resupply points, and support for modded equipment.
+
+## Summary
+
+```text
+Resupply crates filled with what your side actually carries.
+```
+
+## Description
+
+```text
+Your squad is down to its last magazine? Call in a crate that was packed for exactly your loadout!
+
+TTT Resupply records the equipment players carry when they first spawn and uses it to fill resupply crates. Each crate holds supplies of one type for a squad of eight, based on the average loadout of the player's faction. No item lists need to be maintained, and modded equipment is included.
+
+FEATURES
+- Automatic recording of carried supplies in the background
+- Separate crates for ammunition, grenades, launchers, explosives, medical supplies (A and B) and equipment
+- Resupply points can be placed in the Workbench or by the Game Master
+- The Game Master can turn existing objects and vehicles into resupply points during the mission
+- Optional stock limit per crate type, separate for each resupply point. Without a limit, supplies are unlimited
+- Adjustable faction, available crates and waiting time
+- English and German
+
+HOW TO USE
+1. Load the mod. Game modes based on the standard game mode need no further setup.
+2. Place a resupply point in the mission, or create one as Game Master.
+3. Players request a crate at the resupply point. It appears nearby.
+
+Without a resupply point, the mod only records supplies and does not affect the mission.
+
+NOTES
+- Weapons and clothing are not included.
+- The mod has no dependencies other than the base game.
+
+Created by the Tactical Training Team (TTT).
+```
