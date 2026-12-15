@@ -8,11 +8,25 @@ Add `addon/addon.gproj` and `dev/addon.gproj` to the Arma Reforger Tools launche
 
 ## 2. Crate prefab
 
-1. Pick a vanilla crate that has an inventory, and create an inherited prefab in `addon/Prefabs/Crates`, for example `TTT_RSP_Crate_Base.et`.
-2. Check that it has a `RplComponent`, an inventory storage and an inventory storage manager.
-3. Add `TTT_RSP_CrateComponent`.
-4. Remove any default contents.
-5. Raise the storage's volume and weight limits well above a squad's load.
+The crate must be a normal storage crate, not an arsenal box:
+
+| | Arsenal box | Normal storage crate |
+|---|---|---|
+| Contents | A menu that creates a new item each time one is taken | Real items. Once taken, they are gone |
+| Limits | Do not restrict what it offers | Volume and weight |
+
+1. Pick a vanilla crate and create an inherited prefab in `addon/Prefabs/Crates`, for example `TTT_RSP_Crate_Base.et`.
+2. If it has an `SCR_ArsenalComponent`, remove or disable it. Otherwise players could take unlimited items.
+3. Check that it has a `RplComponent`, an `SCR_UniversalInventoryStorageComponent` and an inventory storage manager. Add what is missing.
+4. Set both limits on the storage component:
+   - `MaxCumulativeVolume`: volume, apparently in cm³.
+   - `m_fMaxWeight`: weight, apparently in kg. **The default is 0, and then the crate accepts nothing.**
+5. Remove any default contents.
+6. Add `TTT_RSP_CrateComponent`.
+
+Start with generous limits, for example 3000000 and 30000, which the Overthrow mod uses for its ammo boxes. A crate that is too small then cannot be mistaken for a script error.
+
+Lower the limits later if heavy loads should be split. What does not fit goes into another crate, up to five per request. Anything left after that is listed in the log as an error.
 
 One crate is enough for the first test. The eight variants can follow.
 
@@ -50,7 +64,8 @@ The world file was written by hand and has not been opened in Workbench yet.
 | A disposable launcher is counted once and its built-in round not at all | Depends on how the prefab is built |
 | RPG rockets are under Launchers, 40 mm grenades under Ammunition | Recognised by magazine type |
 | Pouches and vests are not listed | Recognised as clothing or storage |
-| No `items did not fit` error | The crate is too small, or the inventory was not ready |
+| No `items did not fit` error | The volume or weight limit is too low or still 0, or the inventory was not ready |
+| Items taken from a crate do not come back | If they do, the crate still has an arsenal component |
 | Crates near buildings or on slopes | The free spot search only looks at terrain |
 
 ## Lobby
