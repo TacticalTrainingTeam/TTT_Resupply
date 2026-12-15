@@ -7,6 +7,37 @@ PerceptionManager PerceptionManager1 : "{028DAEAD63E056BE}Prefabs/World/Game/Per
 SCR_BaseGameMode GameMode_Plain1 : "{1B76F75A3175E85C}Prefabs/MP/Modes/Plain/GameMode_Plain.et" {
  components {
   TTT_RSP_SupplyDatabaseComponent "{5A30296ACCC0211B}" {
+   m_aCrates {
+    TTT_RSP_CrateEntry "{E28F693EBA55473A}" {
+     m_eCategory AMMUNITION
+     m_sPrefab "{7E793F86BE68A9AA}Prefabs/Crates/TTT_RSP_Crate_Ammunition.et"
+    }
+    TTT_RSP_CrateEntry "{C2879A200A060776}" {
+     m_eCategory GRENADES
+     m_sPrefab "{D95BDE635151F7C0}Prefabs/Crates/TTT_RSP_Crate_Grenades.et"
+    }
+    TTT_RSP_CrateEntry "{AB1C5C584034D14B}" {
+     m_eCategory LAUNCHERS
+     m_sPrefab "{B917F77BD83AE99E}Prefabs/Crates/TTT_RSP_Crate_Launchers.et"
+    }
+    TTT_RSP_CrateEntry "{F8347C72AF2357AB}" {
+     m_eCategory EXPLOSIVES
+     m_sPrefab "{230D7CB1785CA6F3}Prefabs/Crates/TTT_RSP_Crate_Explosives.et"
+    }
+    TTT_RSP_CrateEntry "{6EE0A9074ECA4DA8}" {
+     m_eCategory MEDICAL_A
+     m_sPrefab "{8177119A4F3548BB}Prefabs/Crates/TTT_RSP_Crate_Medical_A.et"
+    }
+    TTT_RSP_CrateEntry "{ADCA2FF7A90F11CE}" {
+     m_eCategory MEDICAL_B
+     m_sPrefab "{E1E67CCF18810CF7}Prefabs/Crates/TTT_RSP_Crate_Medical_B.et"
+    }
+    TTT_RSP_CrateEntry "{47D13D576C546DCB}" {
+     m_eCategory EQUIPMENT
+     m_sPrefab "{863E7E2EEC8B7E33}Prefabs/Crates/TTT_RSP_Crate_Equipment.et"
+    }
+   }
+   m_sDefaultCrate "{20EBF67CC7D67525}Prefabs/Crates/TTT_RSP_Crate_Base.et"
   }
  }
  coords 118.596 1 111.581

@@ -2,7 +2,7 @@
 
 Arma Reforger mod. Records what players carry at mission start and lets logistics request crates with one squad's worth of supplies from designated resupply points.
 
-**Status:** the scripts for the database, crates and resupply point are written, but have not been compiled or tested in Workbench. Prefabs are still missing.
+**Status:** the scripts for the database, crates and resupply point are written, but have not been compiled or tested in Workbench. The crate prefabs were written by hand and have not been opened in Workbench. The resupply point prefab is still missing.
 
 The full design and build order: [docs/RESUPPLY_PLAN.md](docs/RESUPPLY_PLAN.md)
 

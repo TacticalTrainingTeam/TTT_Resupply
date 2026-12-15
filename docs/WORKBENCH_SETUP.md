@@ -6,29 +6,39 @@ The scripts are written but have never been compiled. Do these steps in order, a
 
 Add `addon/addon.gproj` and `dev/addon.gproj` to the Arma Reforger Tools launcher and open **TTT Resupply Dev**. Compile in the Script Editor and fix all errors before opening the test world. Otherwise Workbench may not know the mod's components, and saving the world could remove them.
 
-## 2. Crate prefab
+## 2. Check the crate prefabs
 
-The crate must be a normal storage crate, not an arsenal box:
+The crates are in `addon/Prefabs/Crates`. They were written by hand and have not been opened in Workbench yet.
 
-| | Arsenal box | Normal storage crate |
-|---|---|---|
-| Contents | A menu that creates a new item each time one is taken | Real items. Once taken, they are gone |
-| Limits | Do not restrict what it offers | Volume and weight |
+`TTT_RSP_Crate_Base.et` holds everything the crates share. It is based on the game's `EquipmentBoxWooden_01_Base.et`, not on the finished US and USSR boxes, because those probably have an arsenal. The variants only change the model and the name:
 
-1. Pick a vanilla crate and create an inherited prefab in `addon/Prefabs/Crates`, for example `TTT_RSP_Crate_Base.et`.
-2. If it has an `SCR_ArsenalComponent`, remove or disable it. Otherwise players could take unlimited items.
-3. Check that it has a `RplComponent`, an `SCR_UniversalInventoryStorageComponent` and an inventory storage manager. Add what is missing.
-4. Set both limits on the storage component:
-   - `MaxCumulativeVolume`: volume, apparently in cm³.
-   - `m_fMaxWeight`: weight, apparently in kg. **The default is 0, and then the crate accepts nothing.**
-5. Remove any default contents.
-6. Add `TTT_RSP_CrateComponent`.
+| Crate | Box model |
+|---|---|
+| `TTT_RSP_Crate_Ammunition.et` | Ammunition |
+| `TTT_RSP_Crate_Grenades.et` | Weapon (the game has no grenade box) |
+| `TTT_RSP_Crate_Launchers.et` | Launcher |
+| `TTT_RSP_Crate_Explosives.et` | Explosives |
+| `TTT_RSP_Crate_Medical_A.et` | Medical |
+| `TTT_RSP_Crate_Medical_B.et` | Medical |
+| `TTT_RSP_Crate_Equipment.et` | Equipment |
 
-Start with generous limits, for example 3000000 and 30000, which the Overthrow mod uses for its ammo boxes. A crate that is too small then cannot be mistaken for a script error.
+There is no Medical C crate, because the category is empty for now.
 
-Lower the limits later if heavy loads should be split. What does not fit goes into another crate, up to five per request. Anything left after that is listed in the log as an error.
+1. Open `TTT_RSP_Crate_Base.et` and look for load errors. Check that the box is visible.
+2. Check that these are present and enabled: `RplComponent`, `ActionsManagerComponent`, `SCR_UniversalInventoryStorageComponent`.
+3. Check that there is exactly one inventory storage manager. If the game's box already has one, remove ours (`ScriptedInventoryStorageManagerComponent`).
+4. Check that `TTT_RSP_CrateComponent` is there, and that there is no `SCR_ArsenalComponent`. An arsenal would hand out unlimited items.
+5. Check that the storage has no default contents under **Multi Slots**.
+6. Open each variant and check its model and name.
 
-One crate is enough for the first test. The eight variants can follow.
+### Limits
+
+The limits are on the storage component of the base crate and apply to all variants:
+
+- `MaxCumulativeVolume` 3000000: volume, apparently in cm³.
+- `m_fMaxWeight` 30000: weight, apparently in kg. At 0 the crate accepts nothing.
+
+They are generous on purpose, so a crate that is too small cannot be mistaken for a script error. Lower them later if heavy loads should be split. What does not fit goes into another crate, up to five per request. Anything left after that is listed in the log as an error.
 
 ## 3. Test world
 
@@ -36,7 +46,7 @@ The world file was written by hand and has not been opened in Workbench yet.
 
 1. Open `dev/Worlds/TTT_RSP_Test/TTT_RSP_Test.ent`. It is the game's flat test world with a plain game mode, US and USSR factions, loadouts and one spawn point each.
 2. Select the game mode entity and check that it has `TTT_RSP_SupplyDatabaseComponent`. Add it if it is missing.
-3. Set **Default Crate** to the crate prefab.
+3. Check that **Crates** lists the seven crate prefabs and **Default Crate** is the base crate. Other missions need the same settings on their own game mode.
 4. Check that the game mode has an `SCR_EntityCatalogManagerComponent`. Sorting is less accurate without it.
 5. Save the world.
 
