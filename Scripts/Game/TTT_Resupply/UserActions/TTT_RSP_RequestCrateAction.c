@@ -1,13 +1,42 @@
-//! Skeleton. One instance per category. See part 4 of docs/RESUPPLY_PLAN.md
+//! Requests one crate. Add one instance per category. See part 4 of docs/RESUPPLY_PLAN.md
 class TTT_RSP_RequestCrateAction : ScriptedUserAction
 {
-	[Attribute("0", uiwidget: UIWidgets.ComboBox, desc: "Category of the requested crate.", enums: ParamEnumArray.FromEnum(TTT_RSP_ECategory))]
+	[Attribute("1", uiwidget: UIWidgets.ComboBox, desc: "Category of the requested crate.", enums: ParamEnumArray.FromEnum(TTT_RSP_ECategory))]
 	protected TTT_RSP_ECategory m_eCategory;
 
 	//------------------------------------------------------------------------------------------------
-	//! Hidden until milestone 3, because the action does nothing yet
+	//! Looked up on use instead of in Init, because a helper entity may be attached later
+	protected TTT_RSP_ResupplyPointComponent GetPoint()
+	{
+		return TTT_RSP_ResupplyPointComponent.FindInParents(GetOwner());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool GetActionNameScript(out string outName)
+	{
+		outName = string.Format("Request crate: %1", TTT_RSP_CategoryHelper.GetLabel(m_eCategory));
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
+		TTT_RSP_ResupplyPointComponent point = GetPoint();
+		return point && point.IsOffered(m_eCategory, user);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBePerformedScript(IEntity user)
+	{
+		TTT_RSP_ResupplyPointComponent point = GetPoint();
+		if (!point)
+			return false;
+
+		string reason;
+		if (point.CanRequest(m_eCategory, user, reason))
+			return true;
+
+		SetCannotPerformReason(reason);
 		return false;
 	}
 
@@ -21,6 +50,11 @@ class TTT_RSP_RequestCrateAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
 	{
-		// TODO milestone 3: request the crate from the resupply point
+		if (!Replication.IsServer())
+			return;
+
+		TTT_RSP_ResupplyPointComponent point = GetPoint();
+		if (point)
+			point.RequestCrate(m_eCategory, pUserEntity);
 	}
 }

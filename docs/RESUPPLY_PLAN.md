@@ -7,6 +7,19 @@ The existing prefab system and lobby were **not** available when this was writte
 
 This mod is a separate addon from the lobby and prefab system. It must work without them: where a **[HOOK]** needs a connection, the lobby mod calls this one, or a small compatibility addon connects the two.
 
+## Status
+
+| Milestone | State |
+|---|---|
+| 0 Helper test | Not started, needs Workbench |
+| 1 Database and classifier | Scripts written, not compiled or tested |
+| 2 Crates | Scripts written, not compiled or tested. Prefabs missing |
+| 3 Resupply point and actions | Scripts written, not compiled or tested. Prefab missing |
+| 4 Game Master | Not started, depends on milestone 0 |
+| 5 Fit and finish | Not started |
+
+Next steps in Workbench: [WORKBENCH_SETUP.md](WORKBENCH_SETUP.md)
+
 ## What it does
 
 1. When players spawn at mission start, the server records the supplies and equipment in their inventory, with counts.
@@ -72,7 +85,7 @@ Possible later crates: Class I (food and water), Class III (fuel), Class IV (san
 
 ### 2. `TTT_RSP_ItemClassifier`
 
-First match wins:
+First match wins. The script checks an item's own components before the catalog where both can tell, because components are always there and catalog entries may be missing.
 
 1. **Override config** (`TTT_RSP_CategoryOverrides.conf`): prefab to category, or "ignore" for items that should never be supplied. For modded items that are classified wrongly.
 2. **Entity catalog**: `SCR_EntityCatalogManagerComponent.GetEntryWithPrefabFromAnyCatalog(ITEM, prefab)`, then its `SCR_ArsenalItem` data:
@@ -185,8 +198,8 @@ If milestone 0 fails, the fallback for the Game Master is the placeable resupply
 ## Still to verify
 
 - Milestone 0, above.
-- Whether the context action's `Perform` runs on the server or on the Game Master's client. This decides whether it needs its own server request.
+- Game Master: the source comments say `PerformOwner` runs for the player who used the context action, which implies `Perform` runs on the server. Confirm in a test.
 - How vanilla and ACE catalogs label magazines, rockets, medical items, explosives and detonators. The table in part 2 is derived from the enum names.
 - Whether `GetItems()` returns items in equipment slots. If not, read them through `SCR_GadgetManagerComponent`.
-- Which consumable type the ACE medical items report, especially epinephrine.
+- ACE items: the source lists them as `HEAL` with their own consumable types, so they fall into B without a rule. The chest seal has a built-in rule for A. Confirm in the database log.
 - Every **[HOOK]**, against the prefab system and lobby.
