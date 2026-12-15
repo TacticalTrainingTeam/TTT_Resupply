@@ -9,6 +9,7 @@ class TTT_RSP_SupplyDatabaseComponentClass : SCR_BaseGameModeComponentClass
 class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 {
 	static const string SQUAD_TYPE_STANDARD = "standard";
+	protected static const int LOG_DELAY = 5000;	//!< ms without a new player before the log is written
 
 	[Attribute("8", desc: "Players in one squad. Crates hold supplies for this many players.", params: "1 inf", category: "TTT Resupply")]
 	protected int m_iSquadSize;
@@ -34,6 +35,10 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 	protected ref map<string, int> m_mPlayerCounts = new map<string, int>();
 	protected ref set<int> m_aScannedPlayers = new set<int>();
 	protected ref TTT_RSP_ItemClassifier m_Classifier;
+	//! Sides with players recorded since the last log
+	protected ref set<string> m_aUnloggedSides = new set<string>();
+	//! Sides whose full list is already in the log
+	protected ref set<string> m_aListedSides = new set<string>();
 
 	//! Category masks for clients: "faction|squad type=mask;faction|squad type=mask"
 	[RplProp()]
@@ -112,7 +117,7 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 		}
 
 		UpdateAvailable();
-		PrintDatabase(sideKey);
+		ScheduleLog(sideKey);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -365,9 +370,34 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Waits until no more players are coming in, so a full server does not print the same list for each of them
+	protected void ScheduleLog(string sideKey)
+	{
+		m_aUnloggedSides.Insert(sideKey);
+		GetGame().GetCallqueue().Remove(PrintUnlogged);
+		GetGame().GetCallqueue().CallLater(PrintUnlogged, LOG_DELAY, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void PrintUnlogged()
+	{
+		foreach (string sideKey : m_aUnloggedSides)
+		{
+			PrintDatabase(sideKey);
+		}
+
+		m_aUnloggedSides.Clear();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Full list the first time, later only the number of players
 	protected void PrintDatabase(string sideKey)
 	{
 		Print(string.Format("[TTT Resupply] Recorded supplies of %1, players: %2", sideKey, m_mPlayerCounts.Get(sideKey)));
+		if (m_aListedSides.Contains(sideKey))
+			return;
+
+		m_aListedSides.Insert(sideKey);
 		for (int category = TTT_RSP_ECategory.AMMUNITION; category <= TTT_RSP_ECategory.EQUIPMENT; category++)
 		{
 			map<ResourceName, int> supplies = m_mSupplies.Get(GetSupplyKey(sideKey, category));
@@ -391,5 +421,17 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 	protected static string GetSupplyKey(string sideKey, int category)
 	{
 		return string.Format("%1|%2", sideKey, category);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnDelete(IEntity owner)
+	{
+		if (GetGame() && GetGame().GetCallqueue())
+		{
+			GetGame().GetCallqueue().Remove(ScanPlayer);
+			GetGame().GetCallqueue().Remove(PrintUnlogged);
+		}
+
+		super.OnDelete(owner);
 	}
 }

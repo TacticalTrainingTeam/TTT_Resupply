@@ -78,7 +78,7 @@ To turn another object into a resupply point, give it the same three components,
 
 ## 5. Test
 
-1. Play as a soldier. After about a second, the log shows `[TTT Resupply] Recorded supplies of ...` with every item and its crate.
+1. Play as a soldier. After about six seconds, the log shows `[TTT Resupply] Recorded supplies of ...` with every item and its crate. The list is printed once per faction, five seconds after the last player was recorded. Players who join later only add one line with the new number of players.
 2. Compare the list with the inventory. Look for missing items, items in the wrong crate, and `Unknown item` warnings.
 3. Go to the resupply point. Only crates with something in them are offered.
 4. Request each crate and compare its contents with the log. With one player, a crate holds eight times what that player carries.
