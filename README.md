@@ -4,6 +4,10 @@ Arma Reforger mod. Records what players carry at mission start and lets logistic
 
 **Status:** the scripts for the database, crates, resupply point and Game Master are written, but have not been compiled or tested in Workbench. The prefabs and the test world were written by hand and have not been opened in Workbench.
 
+## How it works
+
+Load the mod, nothing else is needed. In every mission it records in the background what players carry at the start. Players notice nothing until the mission has a resupply point or the Game Master creates one. Then crates can be requested there.
+
 The full design and build order: [docs/RESUPPLY_PLAN.md](docs/RESUPPLY_PLAN.md)
 
 ## Open it in Workbench
@@ -36,6 +40,7 @@ When creating a prefab or config for the mod, check that it is saved in **TTT Re
 | `addon/Language` | Translations (EN/DE) |
 | `addon/Prefabs/Crates` | Crate prefabs, one per category |
 | `addon/Prefabs/ResupplyPoints` | Ready-made resupply point and Game Master helper |
+| `addon/Prefabs/MP/Modes` | Adds the recorder to the game's base game mode. Keep the file name and ID |
 | `addon/PrefabsEditable` | Resupply point for the Game Master asset browser |
 | `addon/Scripts/Game/TTT_Resupply` | Scripts. Class prefix `TTT_RSP_` |
 | `dev/Worlds/TTT_RSP_Test` | Test world |

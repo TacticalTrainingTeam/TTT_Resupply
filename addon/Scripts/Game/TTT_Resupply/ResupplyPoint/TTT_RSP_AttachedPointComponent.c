@@ -81,7 +81,7 @@ class TTT_RSP_AttachedPointComponent : ScriptComponent
 			return false;
 
 		if (!TTT_RSP_SupplyDatabaseComponent.GetInstance())
-			Print("[TTT Resupply] The game mode has no TTT_RSP_SupplyDatabaseComponent, so resupply points offer nothing", LogLevel.WARNING);
+			Print("[TTT Resupply] This game mode is not based on GameMode_Base.et and has no TTT_RSP_SupplyDatabaseComponent, so nothing was recorded and resupply points offer nothing", LogLevel.WARNING);
 
 		Resource resource = Resource.Load(HELPER_PREFAB);
 		if (!resource || !resource.IsValid())

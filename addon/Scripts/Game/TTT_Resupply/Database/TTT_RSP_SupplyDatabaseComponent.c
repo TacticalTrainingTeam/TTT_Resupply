@@ -1,4 +1,4 @@
-[ComponentEditorProps(category: "TTT/Resupply", description: "Records what players carry at mission start. Place on the game mode.")]
+[ComponentEditorProps(category: "TTT/Resupply", description: "Records what players carry at mission start. Already part of every game mode based on GameMode_Base.et.")]
 class TTT_RSP_SupplyDatabaseComponentClass : SCR_BaseGameModeComponentClass
 {
 }

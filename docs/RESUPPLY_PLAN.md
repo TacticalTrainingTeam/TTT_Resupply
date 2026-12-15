@@ -22,6 +22,8 @@ Next steps in Workbench: [WORKBENCH_SETUP.md](WORKBENCH_SETUP.md)
 
 ## What it does
 
+The mod runs in the background of every mission and needs no setup. Without a resupply point it only records, and players notice nothing.
+
 1. When players spawn at mission start, the server records the supplies and equipment in their inventory, with counts.
 2. Each item is sorted into one of eight categories: Ammunition, Grenades, Launchers, Medical A, Medical B, Medical C, Explosives or Equipment (other inventory items such as flashlights, GPS devices and radios). Weapons and clothing are not recorded.
 3. An object is designated as a resupply point, in Workbench or by the Game Master.
@@ -71,7 +73,7 @@ Possible later crates: Class I (food and water), Class III (fuel), Class IV (san
 
 ### 1. `TTT_RSP_SupplyDatabaseComponent` (on the game mode, server only)
 
-- Based on `SCR_BaseGameModeComponent`.
+- Based on `SCR_BaseGameModeComponent`. Added to the game's `GameMode_Base.et` by an override, so every game mode based on it has the recorder. ACE and many other mods do it the same way.
 - Hook: `OnPlayerSpawnFinalize_S`. **[HOOK]** If the lobby spawns or possesses characters its own way, this may not fire. In that case the lobby calls `RegisterPlayer(playerId, character)` directly.
 - Scans about 1 s after spawn, because inventories may not be filled immediately. **[HOOK]** If the prefab system applies loadouts by script, scan when it reports that it is done.
 - The scan reads:

@@ -45,8 +45,8 @@ They are generous on purpose, so a crate that is too small cannot be mistaken fo
 The world file was written by hand and has not been opened in Workbench yet.
 
 1. Open `dev/Worlds/TTT_RSP_Test/TTT_RSP_Test.ent`. It is the game's flat test world with a plain game mode, US and USSR factions, loadouts and one spawn point each.
-2. Select the game mode entity and check that it has `TTT_RSP_SupplyDatabaseComponent`. Add it if it is missing.
-3. Check that **Crates** lists the seven crate prefabs and **Default Crate** is the base crate. Other missions need the same settings on their own game mode.
+2. Select the game mode entity and check that it has exactly one `TTT_RSP_SupplyDatabaseComponent`. It comes from `addon/Prefabs/MP/Modes/GameMode_Base.et`, which extends the game's base game mode. All the game's own components must still be there as well.
+3. Check that **Crates** lists the seven crate prefabs and **Default Crate** is the base crate.
 4. Check that the game mode has an `SCR_EntityCatalogManagerComponent`. Sorting is less accurate without it.
 5. Save the world.
 
@@ -76,7 +76,7 @@ To turn another object into a resupply point, give it the same three components,
 
 Do this after the test above works. Everything here was written by hand and has not been opened in Workbench yet.
 
-The mission's game mode needs `TTT_RSP_SupplyDatabaseComponent` with the crate settings from section 3. Without it, resupply points offer nothing and the log shows a warning. The test world has no Game Master, so use a mission that has one and add the component there.
+The test world has no Game Master, so use a Game Master mission. It needs no preparation: the recorder is part of every game mode based on `GameMode_Base.et`. First play it without creating a resupply point. The log lists the recorded supplies, and players notice nothing else.
 
 ### Check the files
 
@@ -111,6 +111,12 @@ If the actions never appear, check the size of the box and the context radius on
 3. Open the properties of an ordinary object. None of our settings are shown.
 
 Only objects the Game Master can select can become resupply points. Buildings that are part of the map cannot. Points made with a right-click are not stored in Game Master saves.
+
+## Other missions
+
+Missions need no setup. To change squad size, multiplier, item rules or crates for one mission, select its game mode and edit `TTT_RSP_SupplyDatabaseComponent`. Do not add a second one.
+
+Only a game mode that is not based on `GameMode_Base.et` needs the component added by hand, with the crate settings copied from that file. The log shows a warning when a Game Master makes a resupply point without it.
 
 ## Things to look at closely
 
