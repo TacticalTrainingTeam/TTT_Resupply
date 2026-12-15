@@ -12,7 +12,7 @@ class TTT_RSP_AttachedPointComponent : ScriptComponent
 	protected static const float CHECK_INTERVAL = 1;		//!< Seconds
 	protected static const float MIN_HEIGHT = 0.5;			//!< Meters above the bottom of the object
 	protected static const float MAX_HEIGHT = 1.5;
-	protected static const float MAX_CLICK_DISTANCE = 50;	//!< Clicks further away are ignored
+	protected static const float CLICK_MARGIN = 2;			//!< Meters around a composition where clicks still count
 	protected static const float MOVE_THRESHOLD_SQ = 0.0001;
 
 	//! All helpers known to this machine
@@ -146,6 +146,24 @@ class TTT_RSP_AttachedPointComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! False on a client that does not stream the object. The helper then stands still at an outdated place.
+	bool IsFollowing()
+	{
+		return m_Target && m_Target.GetOwner() && !m_Target.GetOwner().IsDeleted();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Height is ignored, because the click can be on a roof or on the ground below
+	protected static bool IsClickOnObject(IEntity target, vector clickPosition)
+	{
+		vector mins, maxs;
+		SCR_Global.GetWorldBoundsWithChildren(target, mins, maxs);
+
+		return clickPosition[0] >= mins[0] - CLICK_MARGIN && clickPosition[0] <= maxs[0] + CLICK_MARGIN
+			&& clickPosition[2] >= mins[2] - CLICK_MARGIN && clickPosition[2] <= maxs[2] + CLICK_MARGIN;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Picks a spot players can reach, close to where the Game Master clicked
 	protected static vector GetLocalPosition(IEntity target, vector clickPosition)
 	{
@@ -156,7 +174,8 @@ class TTT_RSP_AttachedPointComponent : ScriptComponent
 		// Compositions have no model of their own. Their outline is often empty ground, so stay at the click.
 		if (!target.GetVObject())
 		{
-			if (position.Length() > MAX_CLICK_DISTANCE)
+			// With several objects selected, the click belongs to only one of them
+			if (!IsClickOnObject(target, clickPosition))
 				return Vector(0, 1, 0);
 
 			position[1] = Math.Min(position[1] + 0.3, MAX_HEIGHT);

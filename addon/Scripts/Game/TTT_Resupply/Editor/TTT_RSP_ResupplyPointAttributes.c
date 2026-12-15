@@ -28,7 +28,7 @@ class TTT_RSP_EnabledEditorAttribute : SCR_BaseEditorAttribute
 class TTT_RSP_FactionEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
 {
 	//------------------------------------------------------------------------------------------------
-	//! The value is 0 for everyone, otherwise the faction index + 1
+	//! The value is 0 for everyone, otherwise the faction index + 1. An unknown faction comes after the last one.
 	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
 	{
 		TTT_RSP_ResupplyPointComponent point = TTT_RSP_AttachedPointComponent.FindPoint(item);
@@ -36,12 +36,12 @@ class TTT_RSP_FactionEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
 		if (!point || !factionManager)
 			return null;
 
-		Faction faction;
-		if (!point.GetFactionKey().IsEmpty())
-			faction = factionManager.GetFactionByKey(point.GetFactionKey());
-
-		if (!faction)
+		if (point.GetFactionKey().IsEmpty())
 			return SCR_BaseEditorAttributeVar.CreateInt(0);
+
+		Faction faction = factionManager.GetFactionByKey(point.GetFactionKey());
+		if (!faction)
+			return SCR_BaseEditorAttributeVar.CreateInt(factionManager.GetFactionsCount() + 1);
 
 		return SCR_BaseEditorAttributeVar.CreateInt(factionManager.GetFactionIndex(faction) + 1);
 	}
@@ -60,6 +60,10 @@ class TTT_RSP_FactionEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
 			point.SetFactionKey("");
 			return;
 		}
+
+		// The entry for an unknown faction changes nothing
+		if (value > factionManager.GetFactionsCount())
+			return;
 
 		Faction faction = factionManager.GetFactionByIndex(value - 1);
 		if (faction)
@@ -88,6 +92,11 @@ class TTT_RSP_FactionEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
 		{
 			AddValue(factionManager.GetFactionByIndex(i).GetFactionName());
 		}
+
+		// Only offered if it is the current value
+		SCR_BaseEditorAttributeVar var = GetVariableOrCopy();
+		if (var && var.GetInt() > count)
+			AddValue("Unknown faction (nobody)");
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -173,8 +182,31 @@ class TTT_RSP_CategoriesEditorAttribute : SCR_BaseMultiSelectPresetsEditorAttrib
 	}
 }
 
+//! Slider that grows if the current value is above its maximum.
+//! The game would otherwise cut the value as soon as the window opens, and save that with the next change.
 [BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
-class TTT_RSP_CooldownEditorAttribute : SCR_BaseValueListEditorAttribute
+class TTT_RSP_SliderEditorAttribute : SCR_BaseValueListEditorAttribute
+{
+	protected float m_fConfiguredMax = -1;
+
+	//------------------------------------------------------------------------------------------------
+	override int GetEntries(notnull array<ref SCR_BaseEditorAttributeEntry> outEntries)
+	{
+		if (m_fConfiguredMax < 0)
+			m_fConfiguredMax = m_baseValues.GetMaxValue();
+
+		float max = m_fConfiguredMax;
+		SCR_BaseEditorAttributeVar var = GetVariableOrCopy();
+		if (var)
+			max = Math.Max(max, var.GetFloat());
+
+		m_baseValues.SetMaxValue(max);
+		return super.GetEntries(outEntries);
+	}
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_CooldownEditorAttribute : TTT_RSP_SliderEditorAttribute
 {
 	//------------------------------------------------------------------------------------------------
 	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
@@ -183,7 +215,7 @@ class TTT_RSP_CooldownEditorAttribute : SCR_BaseValueListEditorAttribute
 		if (!point)
 			return null;
 
-		return SCR_BaseEditorAttributeVar.CreateFloat(point.GetCooldown());
+		return SCR_BaseEditorAttributeVar.CreateFloat(Math.Round(point.GetCooldown()));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -198,7 +230,7 @@ class TTT_RSP_CooldownEditorAttribute : SCR_BaseValueListEditorAttribute
 //! Stock of one category. 0: unlimited.
 //! The game allows each setting class only once per object, so every category has its own class below.
 [BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
-class TTT_RSP_StockEditorAttribute : SCR_BaseValueListEditorAttribute
+class TTT_RSP_StockEditorAttribute : TTT_RSP_SliderEditorAttribute
 {
 	//------------------------------------------------------------------------------------------------
 	protected TTT_RSP_ECategory GetCategory()

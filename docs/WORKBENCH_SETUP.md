@@ -110,9 +110,10 @@ This is the part most likely to fail, because the actions sit on an invisible he
 2. As a player, go to that side. The crate requests are offered and work.
 3. Repeat with a tent and a truck. On the truck, doors and cargo must still be usable.
 4. Drive the truck away. The requests move with it, also for the second client.
-5. Walk or fly far away as the second client and come back. The requests are still there.
-6. Choose **Remove resupply point**. The requests disappear for both.
-7. Delete one resupply point object and blow up another. The requests disappear as well.
+5. Walk or fly far away as the second client and come back. The requests are still there. Then drive the truck far away while the second client stays. The old spot offers nothing.
+6. Select two tents and make both a resupply point at once. Each tent has its own requests.
+7. Choose **Remove resupply point**. The requests disappear for both.
+8. Delete one resupply point object and blow up another. The requests disappear as well.
 
 If the actions never appear, check the size of the box and the context radius on `TTT_RSP_AttachedPoint.et` first. Until that works, use the placeable point.
 
@@ -123,7 +124,8 @@ If the actions never appear, check the size of the box and the context radius on
 3. Set Ammunition to 2 and leave the rest at 0, which means unlimited. The request shows "(2 left)" and is refused after two crates. Medical crates are still available.
 4. Right-click the point and choose **Restock resupply point**. The request shows "(2 left)" again. The option is hidden for points without a limit.
 5. Make a second point and check that its stock is separate.
-6. Open the properties of an ordinary object. None of our settings are shown.
+6. In Workbench, set a stock of 100 and a faction key that does not exist. The log warns about the faction. In the properties, the stock slider goes up to 100 and the faction is "Unknown faction (nobody)". Change only the faction. The stock stays as it was.
+7. Open the properties of an ordinary object. None of our settings are shown.
 
 Only objects the Game Master can select can become resupply points. Buildings that are part of the map cannot. Points made with a right-click are not stored in Game Master saves.
 

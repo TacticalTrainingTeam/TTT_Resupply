@@ -27,6 +27,10 @@ class TTT_RSP_RequestCrateAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
+		TTT_RSP_AttachedPointComponent helper = TTT_RSP_AttachedPointComponent.Cast(GetOwner().FindComponent(TTT_RSP_AttachedPointComponent));
+		if (helper && !helper.IsFollowing())
+			return false;
+
 		TTT_RSP_ResupplyPointComponent point = GetPoint();
 		return point && point.IsOffered(m_eCategory, user);
 	}

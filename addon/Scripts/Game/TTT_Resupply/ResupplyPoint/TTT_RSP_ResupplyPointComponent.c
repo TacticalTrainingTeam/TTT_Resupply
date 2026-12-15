@@ -7,6 +7,8 @@ class TTT_RSP_ResupplyPointComponentClass : ScriptComponentClass
 class TTT_RSP_ResupplyPointComponent : ScriptComponent
 {
 	protected static const int UNLIMITED = -1;
+	protected static const float MAX_USER_DISTANCE = 25;		//!< Meters. Generous, because the point can be a large object.
+	protected static const int FACTION_CHECK_DELAY = 5000;	//!< ms, so the mission's factions are loaded
 
 	[Attribute("1", desc: "Players can request crates here.", category: "TTT Resupply"), RplProp()]
 	protected bool m_bEnabled;
@@ -252,7 +254,11 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	//! Creates the crate. Server only. Checks everything again, because clients may be out of date.
 	void RequestCrate(TTT_RSP_ECategory category, IEntity user)
 	{
-		if (!Replication.IsServer())
+		if (!Replication.IsServer() || !user)
+			return;
+
+		// The client may still show the point at a place it has left
+		if (vector.Distance(user.GetOrigin(), GetOwner().GetOrigin()) > MAX_USER_DISTANCE)
 			return;
 
 		string reason;
@@ -346,6 +352,9 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 		// Clients receive later changes after this
 		InitStock();
 
+		if (!SCR_Global.IsEditMode(owner) && !m_sFactionKey.IsEmpty())
+			GetGame().GetCallqueue().CallLater(CheckFactionKey, FACTION_CHECK_DELAY, false);
+
 		if (!m_aBlockedCategories)
 			return;
 
@@ -353,6 +362,16 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 		{
 			m_iBlockedMask |= TTT_RSP_CategoryHelper.GetBit(category);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void CheckFactionKey()
+	{
+		FactionManager factionManager = GetGame().GetFactionManager();
+		if (!Replication.IsServer() || !factionManager || m_sFactionKey.IsEmpty() || factionManager.GetFactionByKey(m_sFactionKey))
+			return;
+
+		Print(string.Format("[TTT Resupply] The resupply point at %1 is for the unknown faction %2, so nobody can use it", GetOwner().GetOrigin(), m_sFactionKey), LogLevel.WARNING);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -374,6 +393,12 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 			if (!entry)
 				continue;
 
+			if (entry.m_eCategory == TTT_RSP_ECategory.NONE)
+			{
+				Print(string.Format("[TTT Resupply] The resupply point at %1 has a stock entry without a category, which is ignored", GetOwner().GetOrigin()), LogLevel.WARNING);
+				continue;
+			}
+
 			m_aFullStock[entry.m_eCategory] = Math.MaxInt(entry.m_iCrates, 0);
 			FillUp(entry.m_eCategory);
 		}
@@ -383,7 +408,10 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	override void OnDelete(IEntity owner)
 	{
 		if (GetGame() && GetGame().GetCallqueue())
+		{
 			GetGame().GetCallqueue().Remove(EndCooldown);
+			GetGame().GetCallqueue().Remove(CheckFactionKey);
+		}
 
 		super.OnDelete(owner);
 	}
