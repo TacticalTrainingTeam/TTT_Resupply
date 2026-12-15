@@ -50,13 +50,19 @@ The world file was written by hand and has not been opened in Workbench yet.
 4. Check that the game mode has an `SCR_EntityCatalogManagerComponent`. Sorting is less accurate without it.
 5. Save the world.
 
-## 4. Resupply point
+## 4. Check the resupply point
 
-1. Create a prefab in `addon/Prefabs/ResupplyPoints` from any suitable object.
-2. Add a `RplComponent` and `TTT_RSP_ResupplyPointComponent`.
-3. Add an `ActionsManagerComponent` with one context.
-4. Under **Additional Actions**, add `TTT_RSP_RequestCrateAction` eight times, one per category, all on that context. Set the duration to about 5 seconds.
-5. Place the prefab in the test world, near the US spawn point.
+The prefab is `addon/Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.et`, a stack of boxes. It was written by hand and has not been opened in Workbench yet. The test world has one near each spawn point. Either side can use both.
+
+1. Open the prefab and look for load errors. Check that the model is visible and solid.
+2. Check that it has `TTT_RSP_ResupplyPointComponent`, `ActionsManagerComponent` and `RplComponent`.
+3. Check that the actions manager lists eight `TTT_RSP_RequestCrateAction` entries, each with a different category, all on the context `default`.
+4. Check that the context sits where players look at the boxes. Adjust its offset and radius if the actions are hard to reach.
+5. In the test world, check that both points stand on the ground and have free space around them.
+
+Settings on `TTT_RSP_ResupplyPointComponent`: faction, blocked categories, cooldown (30 s), crate limit per category (0 = unlimited) and the distance in which crates appear (10 m).
+
+To turn another object into a resupply point, give it the same three components, or copy them from this prefab. Objects that already have an actions manager keep theirs and only need the eight actions.
 
 ## 5. Test
 

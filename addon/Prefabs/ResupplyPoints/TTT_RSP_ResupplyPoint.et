@@ -1,0 +1,120 @@
+GenericEntity {
+ ID "EB876F37536E9888"
+ components {
+  MeshObject "{3C1FCA9EECA4F904}" {
+   Object "{B8A18DA1DEC04635}Assets/Props/Military/AmmoBox/EquipmentBoxStack/EquipmentBoxStack_01_V4.xob"
+  }
+  Hierarchy "{03B463C76CEEE152}" {
+  }
+  RigidBody "{A17B06E6873375AB}" {
+   ResponseIndex "HugeDestructible"
+   ModelGeometry 1
+   Static 1
+  }
+  TTT_RSP_ResupplyPointComponent "{D81F62A369E5B8FB}" {
+  }
+  ActionsManagerComponent "{C378DEB061D49088}" {
+   ActionContexts {
+    UserActionContext "{8529AD0501FC566B}" {
+     ContextName "default"
+     Position PointInfo "{77C3F9DE32ED9DA6}" {
+      Offset 0 1 0
+     }
+     Radius 1.5
+    }
+   }
+   additionalActions {
+    TTT_RSP_RequestCrateAction "{99D992F3D0E2A1DC}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{644F4C6F2DAB93AA}" {
+      Name "Request crate: Class V - Ammunition"
+     }
+     Duration 5
+     "Sort Priority" 1
+     m_eCategory AMMUNITION
+    }
+    TTT_RSP_RequestCrateAction "{B42EEFA3DB12F868}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{CA91D3EB26188A76}" {
+      Name "Request crate: Class V - Grenades"
+     }
+     Duration 5
+     "Sort Priority" 2
+     m_eCategory GRENADES
+    }
+    TTT_RSP_RequestCrateAction "{FC4AEA7721B4A290}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{2B510166D9B6BBD3}" {
+      Name "Request crate: Class V - Launchers"
+     }
+     Duration 5
+     "Sort Priority" 3
+     m_eCategory LAUNCHERS
+    }
+    TTT_RSP_RequestCrateAction "{47F7A39576480D57}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{7D209CB670E30FC6}" {
+      Name "Request crate: Class V - Explosives"
+     }
+     Duration 5
+     "Sort Priority" 4
+     m_eCategory EXPLOSIVES
+    }
+    TTT_RSP_RequestCrateAction "{AED5A5D9E7A00B2A}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{F126455E5BA890F5}" {
+      Name "Request crate: Class VIII - A"
+     }
+     Duration 5
+     "Sort Priority" 5
+     m_eCategory MEDICAL_A
+    }
+    TTT_RSP_RequestCrateAction "{388FF676ABBC1BD5}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{65E2F2ED0BD98C14}" {
+      Name "Request crate: Class VIII - B"
+     }
+     Duration 5
+     "Sort Priority" 6
+     m_eCategory MEDICAL_B
+    }
+    TTT_RSP_RequestCrateAction "{8903F56F4D873BBB}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{1A3988FD4D19E6E7}" {
+      Name "Request crate: Class VIII - C"
+     }
+     Duration 5
+     "Sort Priority" 7
+     m_eCategory MEDICAL_C
+    }
+    TTT_RSP_RequestCrateAction "{5353645265827B3D}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{B074A69B4D9AF3BF}" {
+      Name "Request crate: Class II - Equipment"
+     }
+     Duration 5
+     "Sort Priority" 8
+     m_eCategory EQUIPMENT
+    }
+   }
+  }
+  RplComponent "{27B0A60671371C6A}" {
+  }
+ }
+}

@@ -14,7 +14,7 @@ This mod is a separate addon from the lobby and prefab system. It must work with
 | 0 Helper test | Not started, needs Workbench |
 | 1 Database and classifier | Scripts written, not compiled or tested |
 | 2 Crates | Scripts and prefabs written, not compiled or tested |
-| 3 Resupply point and actions | Scripts written, not compiled or tested. Prefab missing |
+| 3 Resupply point and actions | Scripts and prefab written, not compiled or tested |
 | 4 Game Master | Not started, depends on milestone 0 |
 | 5 Fit and finish | Not started |
 
