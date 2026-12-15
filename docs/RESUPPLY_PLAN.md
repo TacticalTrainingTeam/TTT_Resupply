@@ -38,7 +38,7 @@ The mod runs in the background of every mission and needs no setup. Without a re
 | Squad types | One type, "standard", for all squads. The average is calculated per type | Squads are expected to have the same setup. A weapons squad can be added later, see "Later: weapons squad" |
 | Very rare items | Rounded up to at least 1 | One machine gunner on the side still gets ammunition |
 | Late joiners | Added to the database on first spawn. Respawns are ignored | Otherwise counts grow with every death. The database is a snapshot of the starting equipment, so changing sides later is not recorded either |
-| Stock | Unlimited, with a 30 s cooldown per point. Each category can get a limit, for example 10 Ammunition and unlimited medical crates. Every depot or vehicle has its own stock. The Game Master can restock it. Crates cannot be returned | Works without setup, can be tightened per mission |
+| Stock | Unlimited, with a 1 s cooldown per point. Each category can get a limit, for example 10 Ammunition and unlimited medical crates. Every depot or vehicle has its own stock. The Game Master can restock it. Crates cannot be returned | Works without setup, can be tightened per mission |
 | Who can use a point | Any side, or restricted to one faction | Set on the point |
 | Underbarrel grenades | Ammunition | They feed a weapon |
 | Smoke, flares and other hand-thrown items | Grenades | |

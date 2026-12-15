@@ -19,7 +19,7 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	[Attribute(uiwidget: UIWidgets.ComboBox, desc: "Categories that are not offered here.", enums: ParamEnumArray.FromEnum(TTT_RSP_ECategory), category: "TTT Resupply")]
 	protected ref array<TTT_RSP_ECategory> m_aBlockedCategories;
 
-	[Attribute("30", desc: "Seconds until the next crate can be requested.", params: "0 inf", category: "TTT Resupply")]
+	[Attribute("1", desc: "Seconds until the next crate can be requested.", params: "0 inf", category: "TTT Resupply")]
 	protected float m_fCooldown;
 
 	[Attribute(desc: "Limited categories. Categories that are not listed are unlimited.", category: "TTT Resupply")]

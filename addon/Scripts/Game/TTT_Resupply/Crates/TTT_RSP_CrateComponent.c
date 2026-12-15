@@ -34,6 +34,36 @@ class TTT_RSP_CrateItemCallback : ScriptedInventoryOperationCallback
 	}
 }
 
+//! Collects where crates already stand
+class TTT_RSP_CrateQuery
+{
+	protected ref array<vector> m_aPositions = {};
+
+	//------------------------------------------------------------------------------------------------
+	//! Callback for QueryEntitiesBySphere
+	bool AddCrate(IEntity entity)
+	{
+		if (entity.FindComponent(TTT_RSP_CrateComponent))
+			m_aPositions.Insert(entity.GetOrigin());
+
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return True if a crate stands closer than distance to position
+	bool IsTaken(vector position, float distance)
+	{
+		float distanceSq = distance * distance;
+		foreach (vector crate : m_aPositions)
+		{
+			if (vector.DistanceSqXZ(crate, position) < distanceSq)
+				return true;
+		}
+
+		return false;
+	}
+}
+
 [ComponentEditorProps(category: "TTT/Resupply", description: "Fills this crate with supplies. Needed on every resupply crate prefab.")]
 class TTT_RSP_CrateComponentClass : ScriptComponentClass
 {
@@ -51,6 +81,7 @@ class TTT_RSP_CrateComponent : ScriptComponent
 	protected static const int MAX_LATE_FAILURES = 20;	//!< Per crate
 	protected static const int MAX_CRATES = 5;
 	protected static const float NEXT_CRATE_RADIUS = 8;
+	protected static const float CRATE_SPACING = 1.5;	//!< m between the centres of two crates
 
 	protected ref array<ResourceName> m_aPending = {};
 	protected ref array<ResourceName> m_aLeftover = {};
@@ -59,6 +90,7 @@ class TTT_RSP_CrateComponent : ScriptComponent
 	protected int m_iRetries;
 	protected int m_iInserted;
 	protected int m_iLateFailures;
+	protected bool m_bPresetChecked;
 	protected bool m_bFinished;
 	protected ref array<ref TTT_RSP_CrateItemCallback> m_aCallbacks = {};
 
@@ -84,7 +116,7 @@ class TTT_RSP_CrateComponent : ScriptComponent
 		}
 
 		vector position;
-		if (!SCR_WorldTools.FindEmptyTerrainPosition(position, center, radius, 0.8, 1.5))
+		if (!FindCratePosition(position, center, radius))
 			return null;
 
 		EntitySpawnParams params = new EntitySpawnParams();
@@ -109,6 +141,34 @@ class TTT_RSP_CrateComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Finds a free spot on rings around center, away from other crates.
+	//! The game's search only traces the edge of a cylinder and misses a crate standing in its middle.
+	//! \return True if a spot was found
+	protected static bool FindCratePosition(out vector position, vector center, float radius)
+	{
+		TTT_RSP_CrateQuery query = new TTT_RSP_CrateQuery();
+		GetGame().GetWorld().QueryEntitiesBySphere(center, radius + CRATE_SPACING, query.AddCrate);
+
+		for (float distance = CRATE_SPACING; distance <= radius; distance += CRATE_SPACING)
+		{
+			int steps = Math.Floor(Math.PI2 * distance / CRATE_SPACING);
+			for (int i = 0; i < steps; i++)
+			{
+				float angle = Math.PI2 * i / steps;
+				vector candidate = center + Vector(Math.Cos(angle) * distance, 0, Math.Sin(angle) * distance);
+				if (query.IsTaken(candidate, CRATE_SPACING))
+					continue;
+
+				// A small area makes the game check only this spot, for obstacles and the ground height
+				if (SCR_WorldTools.FindEmptyTerrainPosition(position, candidate, 0.9, 0.8, 1.5))
+					return true;
+			}
+		}
+
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void StartFilling(notnull array<ResourceName> items, int crateNumber)
 	{
 		m_aPending.Copy(items);
@@ -126,6 +186,16 @@ class TTT_RSP_CrateComponent : ScriptComponent
 		{
 			Print("[TTT Resupply] Crate has no inventory manager and stays empty", LogLevel.ERROR);
 			return;
+		}
+
+		if (!m_bPresetChecked)
+		{
+			m_bPresetChecked = true;
+			if (RemovePresetItems())
+			{
+				GetGame().GetCallqueue().CallLater(FillStep, STEP_DELAY, false);
+				return;
+			}
 		}
 
 		if (m_aPending.IsEmpty())
@@ -164,6 +234,26 @@ class TTT_RSP_CrateComponent : ScriptComponent
 			delay = SETTLE_DELAY;
 
 		GetGame().GetCallqueue().CallLater(FillStep, delay, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Removes what the crate prefab fills in itself. Boxes from other mods can come with contents,
+	//! and a child prefab cannot remove inherited multi slots.
+	//! \return True if something was removed
+	protected bool RemovePresetItems()
+	{
+		BaseInventoryStorageComponent storage = BaseInventoryStorageComponent.Cast(GetOwner().FindComponent(BaseInventoryStorageComponent));
+		if (!storage)
+			return false;
+
+		array<IEntity> items = {};
+		storage.GetAll(items, false);
+		foreach (IEntity item : items)
+		{
+			m_Inventory.TryDeleteItem(item);
+		}
+
+		return !items.IsEmpty();
 	}
 
 	//------------------------------------------------------------------------------------------------

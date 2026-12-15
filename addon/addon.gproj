@@ -3,7 +3,7 @@ GameProject {
  GUID "6B35B5016ED8593B"
  TITLE "TTT Resupply"
  Dependencies {
-  "58D0FB3206B6F859"
+  "58D0FB3206B6F859" "698888C84EC267CD"
  }
  Configurations {
   GameProjectConfig PC {

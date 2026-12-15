@@ -60,7 +60,7 @@ The prefab is `addon/Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.et`, a stack o
 4. Check that the context sits where players look at the boxes. Adjust its offset and radius if the actions are hard to reach.
 5. In the test world, check that both points stand on the ground and have free space around them.
 
-Settings on `TTT_RSP_ResupplyPointComponent`: faction, blocked categories, cooldown (30 s), stock and the distance in which crates appear (10 m).
+Settings on `TTT_RSP_ResupplyPointComponent`: faction, blocked categories, cooldown (1 s), stock and the distance in which crates appear (10 m).
 
 ### Limited stock
 
