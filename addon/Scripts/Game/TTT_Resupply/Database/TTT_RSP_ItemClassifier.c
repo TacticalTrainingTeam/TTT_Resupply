@@ -1,16 +1,17 @@
 //! Decides which crate an item belongs to. First match wins, see part 2 of docs/RESUPPLY_PLAN.md
 class TTT_RSP_ItemClassifier
 {
-	//! ACE Medical chest seal. Compared by GUID, so ACE is not a dependency.
-	protected static const string GUID_ACE_CHEST_SEAL = "79379D4E43B29B88";
-
 	protected ref map<string, TTT_RSP_ECategory> m_mRules = new map<string, TTT_RSP_ECategory>();
 	protected ref map<ResourceName, TTT_RSP_ECategory> m_mCache = new map<ResourceName, TTT_RSP_ECategory>();
+	//! Magazine types of the launchers seen so far
+	protected ref array<string> m_aLauncherWells = {};
+	//! Magazines sorted into Ammunition and their type, in case a launcher for them turns up later
+	protected ref map<ResourceName, string> m_mAmmunitionWells = new map<ResourceName, string>();
 
 	//------------------------------------------------------------------------------------------------
 	void TTT_RSP_ItemClassifier(array<ref TTT_RSP_ItemRule> rules)
 	{
-		m_mRules.Set(GUID_ACE_CHEST_SEAL, TTT_RSP_ECategory.MEDICAL_A);
+		AddBuiltInRules();
 
 		if (!rules)
 			return;
@@ -24,25 +25,74 @@ class TTT_RSP_ItemClassifier
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! \param[in] launcherWells Magazine types used by the launchers seen so far
-	TTT_RSP_ECategory Classify(notnull IEntity item, ResourceName prefab, notnull array<typename> launcherWells)
+	//! Items that cannot be recognised by their components alone. Compared by GUID, so ACE is not a dependency.
+	protected void AddBuiltInRules()
+	{
+		// Medical kits of the base game
+		m_mRules.Set("AE578EEA4244D41F", TTT_RSP_ECategory.MEDICAL_B);	// US
+		m_mRules.Set("21EF98BFC1EB3793", TTT_RSP_ECategory.MEDICAL_B);	// USSR
+
+		// ACE Medical
+		m_mRules.Set("79379D4E43B29B88", TTT_RSP_ECategory.MEDICAL_A);	// Chest seal
+		m_mRules.Set("498EBFCE4936F47B", TTT_RSP_ECategory.MEDICAL_B);	// King LT
+		m_mRules.Set("661744F5F88B401C", TTT_RSP_ECategory.MEDICAL_B);	// NCD kit
+		m_mRules.Set("FDFA3EAC0D60C65F", TTT_RSP_ECategory.MEDICAL_B);	// Oxygen mask
+		m_mRules.Set("58CF3AB87C441295", TTT_RSP_ECategory.MEDICAL_B);	// Ammonium carbonate
+		m_mRules.Set("5B2FD067D70C1E8F", TTT_RSP_ECategory.MEDICAL_B);	// Epinephrine
+		m_mRules.Set("D0434D5215B54181", TTT_RSP_ECategory.MEDICAL_B);	// Metoprolol
+		m_mRules.Set("02DD34077F51F65E", TTT_RSP_ECategory.MEDICAL_B);	// Naloxone
+		m_mRules.Set("9BBA766CD869002C", TTT_RSP_ECategory.MEDICAL_B);	// Phenylephrine
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Registers the magazine type of a launcher.
+	//! \param[out] moved Filled with magazines that counted as Ammunition until now and belong to Launchers
+	void AddLauncherWell(notnull BaseMagazineWell well, notnull array<ResourceName> moved)
+	{
+		moved.Clear();
+
+		string wellType = well.Type().ToString();
+		if (m_aLauncherWells.Contains(wellType))
+			return;
+
+		m_aLauncherWells.Insert(wellType);
+
+		foreach (ResourceName prefab, string magazineWell : m_mAmmunitionWells)
+		{
+			if (magazineWell == wellType)
+				moved.Insert(prefab);
+		}
+
+		foreach (ResourceName movedPrefab : moved)
+		{
+			m_mAmmunitionWells.Remove(movedPrefab);
+			m_mCache.Set(movedPrefab, TTT_RSP_ECategory.LAUNCHERS);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	TTT_RSP_ECategory Classify(notnull IEntity item, ResourceName prefab)
 	{
 		TTT_RSP_ECategory category;
 		if (m_mCache.Find(prefab, category))
 			return category;
 
-		category = FindCategory(item, prefab, launcherWells);
+		category = FindCategory(item, prefab);
 		m_mCache.Set(prefab, category);
 		return category;
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected TTT_RSP_ECategory FindCategory(notnull IEntity item, ResourceName prefab, notnull array<typename> launcherWells)
+	protected TTT_RSP_ECategory FindCategory(notnull IEntity item, ResourceName prefab)
 	{
 		// 1. Fixed rules
 		TTT_RSP_ECategory category;
 		if (m_mRules.Find(SCR_ResourceNameUtils.GetPrefabGUID(prefab), category))
 			return category;
+
+		// Dog tags and other identity items are personal
+		if (item.FindComponent(SCR_IdentityInventoryItemComponent))
+			return TTT_RSP_ECategory.NONE;
 
 		SCR_EArsenalItemType arsenalType;
 		SCR_EArsenalItemMode arsenalMode;
@@ -67,8 +117,12 @@ class TTT_RSP_ItemClassifier
 		MagazineComponent magazine = MagazineComponent.Cast(item.FindComponent(MagazineComponent));
 		if (magazine)
 		{
-			if (IsLauncherMagazine(magazine, launcherWells) || (inCatalog && arsenalType == SCR_EArsenalItemType.ROCKET_LAUNCHER))
+			if (IsLauncherMagazine(magazine) || (inCatalog && arsenalType == SCR_EArsenalItemType.ROCKET_LAUNCHER))
 				return TTT_RSP_ECategory.LAUNCHERS;
+
+			BaseMagazineWell well = magazine.GetMagazineWell();
+			if (well)
+				m_mAmmunitionWells.Set(prefab, well.Type().ToString());
 
 			return TTT_RSP_ECategory.AMMUNITION;
 		}
@@ -128,7 +182,12 @@ class TTT_RSP_ItemClassifier
 
 		// Other consumables are not always medical: ACE face paint is one, too
 		if (!isArsenalMedical)
+		{
+			if (consumable)
+				Print(string.Format("[TTT Resupply] Consumable is not known as medical. Add an item rule if it is: %1", prefab), LogLevel.WARNING);
+
 			return false;
+		}
 
 		Print(string.Format("[TTT Resupply] Medical item without a rule, sorted into B: %1", prefab));
 		category = TTT_RSP_ECategory.MEDICAL_B;
@@ -163,13 +222,13 @@ class TTT_RSP_ItemClassifier
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool IsLauncherMagazine(notnull MagazineComponent magazine, notnull array<typename> launcherWells)
+	protected bool IsLauncherMagazine(notnull MagazineComponent magazine)
 	{
 		BaseMagazineWell well = magazine.GetMagazineWell();
 		if (!well)
 			return false;
 
-		return well.IsInherited(MagazineWellRPG7) || launcherWells.Contains(well.Type());
+		return well.IsInherited(MagazineWellRPG7) || m_aLauncherWells.Contains(well.Type().ToString());
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -35,7 +35,7 @@ Next steps in Workbench: [WORKBENCH_SETUP.md](WORKBENCH_SETUP.md)
 | One squad's worth | Per item: the total carried at spawn by all players of that squad type on the requester's side, divided by their number, times the squad size (default 8), rounded up. A multiplier (default 1.0) scales it | Crates are requested by logistics specialists for other squads, so the requester's own group says nothing about what is needed |
 | Squad types | One type, "standard", for all squads. The average is calculated per type | Squads are expected to have the same setup. A weapons squad can be added later, see "Later: weapons squad" |
 | Very rare items | Rounded up to at least 1 | One machine gunner on the side still gets ammunition |
-| Late joiners | Added to the database on first spawn. Respawns are ignored | Otherwise counts grow with every death |
+| Late joiners | Added to the database on first spawn. Respawns are ignored | Otherwise counts grow with every death. The database is a snapshot of the starting equipment, so changing sides later is not recorded either |
 | Crate limit | Unlimited, with a 30 s cooldown per point. Optional limit per category | Simple to start, can be tightened per mission |
 | Who can use a point | Any side, or restricted to one faction | Set on the point |
 | Underbarrel grenades | Ammunition | They feed a weapon |
@@ -87,7 +87,7 @@ Possible later crates: Class I (food and water), Class III (fuel), Class IV (san
 
 First match wins. The script checks an item's own components before the catalog where both can tell, because components are always there and catalog entries may be missing.
 
-1. **Override config** (`TTT_RSP_CategoryOverrides.conf`): prefab to category, or "ignore" for items that should never be supplied. For modded items that are classified wrongly.
+1. **Item rules**: prefab to category, or `NONE` for items that should never be supplied. Set on `TTT_RSP_SupplyDatabaseComponent`, for modded items that are classified wrongly. Rules for the ACE items and the game's medical kits are built into the script.
 2. **Entity catalog**: `SCR_EntityCatalogManagerComponent.GetEntryWithPrefabFromAnyCatalog(ITEM, prefab)`, then its `SCR_ArsenalItem` data:
 
    | `SCR_EArsenalItemType` | `SCR_EArsenalItemMode` | Category |
@@ -100,10 +100,10 @@ First match wins. The script checks an item's own components before the catalog 
    | `EQUIPMENT`, `RADIO_BACKPACK`, loose `WEAPON_ATTACHMENT` | any | Equipment |
    | other weapons, `HEADWEAR`, `TORSO`, `VEST_AND_WAIST`, `LEGS`, `FOOTWEAR`, `HANDWEAR`, `BACKPACK` | | not supplied |
 
-   **Training list** (`TTT_RSP_MedicalTraining.conf`): prefab to A, B, C or "leave out". The game has no training level on items, so this list decides. Order:
-   1. The prefab's entry in the list.
+   **Medical levels:** the game has no training level on items. Order:
+   1. The item rules from step 1.
    2. Otherwise the game's own type (`SCR_EConsumableType`), so every faction's version is covered: `BANDAGE`, `TOURNIQUET`, `MORPHINE` are A; `SALINE`, `MED_KIT` are B. The ACE items, including epinephrine, are listed by prefab.
-   3. Otherwise B, with one log line naming the prefab.
+   3. Otherwise B if the catalog lists the item as `HEAL`, with one log line naming the prefab. Other consumables get a warning, because they are not always medical: ACE face paint is one, too.
 
    Decided by the unit:
 
@@ -115,8 +115,13 @@ First match wins. The script checks an item's own components before the catalog 
 
    "Leave out" is available for single items but unused at present.
 
-3. **Component check** for items missing from the catalogs: magazine, grenade, medical or explosive component. `SCR_GadgetComponent` (the game's component for flashlights, radios, GPS and similar) goes to Equipment, checked last because other items can be gadgets too. Weapon and clothing components mean not supplied. Magazines from a launcher go to Launchers. Detonators may be filed under `EQUIPMENT` in the catalog; if so, the override config moves them to Explosives.
-4. Anything still unknown that is not medical goes to Equipment, with one log line naming the prefab so it can be moved with the override config.
+3. **Component check** for items missing from the catalogs: magazine, grenade, medical or explosive component. `SCR_GadgetComponent` (the game's component for flashlights, radios, GPS and similar) goes to Equipment, checked last because other items can be gadgets too. Weapon and clothing components mean not supplied. Magazines from a launcher go to Launchers. Detonators go to Explosives. Dog tags and other identity items are not supplied.
+4. Anything still unknown that is not medical goes to Equipment, with one log line naming the prefab so it can be moved with an item rule.
+
+Two cases need care:
+
+- **Launcher magazines of mods** are recognised by the launcher that uses them. If their carrier is recorded before the launcher, they count as Ammunition at first and move to Launchers once the launcher is seen.
+- **Contents of medical kits** are not counted. ACE kits come filled, so a supplied kit already brings them.
 
 The ACE Medical mods on the TTT server are the main reason for steps 1 and 3: their items need checking one by one.
 
@@ -201,5 +206,5 @@ If milestone 0 fails, the fallback for the Game Master is the placeable resupply
 - Game Master: the source comments say `PerformOwner` runs for the player who used the context action, which implies `Perform` runs on the server. Confirm in a test.
 - How vanilla and ACE catalogs label magazines, rockets, medical items, explosives and detonators. The table in part 2 is derived from the enum names.
 - Whether `GetItems()` returns items in equipment slots. If not, read them through `SCR_GadgetManagerComponent`.
-- ACE items: the source lists them as `HEAL` with their own consumable types, so they fall into B without a rule. The chest seal has a built-in rule for A. Confirm in the database log.
+- ACE items: the source lists them as `HEAL` with their own consumable types, and each has a built-in rule. Confirm in the database log.
 - Every **[HOOK]**, against the prefab system and lobby.

@@ -33,12 +33,15 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 	//! "faction|squad type" -> scanned players
 	protected ref map<string, int> m_mPlayerCounts = new map<string, int>();
 	protected ref set<int> m_aScannedPlayers = new set<int>();
-	protected ref array<typename> m_aLauncherWells = {};
 	protected ref TTT_RSP_ItemClassifier m_Classifier;
 
 	//! Category masks for clients: "faction|squad type=mask;faction|squad type=mask"
 	[RplProp()]
 	protected string m_sAvailable;
+
+	//! m_sAvailable in a form that is quick to read, and the text it was made from
+	protected ref map<string, int> m_mAvailableMasks = new map<string, int>();
+	protected string m_sParsedAvailable;
 
 	//------------------------------------------------------------------------------------------------
 	static TTT_RSP_SupplyDatabaseComponent GetInstance()
@@ -161,8 +164,8 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 		foreach (BaseMuzzleComponent muzzle : muzzles)
 		{
 			BaseMagazineWell well = muzzle.GetMagazineWell();
-			if (isLauncher && well && !m_aLauncherWells.Contains(well.Type()))
-				m_aLauncherWells.Insert(well.Type());
+			if (isLauncher && well)
+				RegisterLauncherWell(well);
 
 			BaseMagazineComponent magazine = muzzle.GetMagazine();
 			if (magazine && magazine.GetOwner())
@@ -171,21 +174,73 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Magazines of this launcher may already have been counted as Ammunition, because their carrier was scanned first
+	protected void RegisterLauncherWell(notnull BaseMagazineWell well)
+	{
+		array<ResourceName> moved = {};
+		m_Classifier.AddLauncherWell(well, moved);
+
+		foreach (ResourceName prefab : moved)
+		{
+			foreach (string sideKey, int players : m_mPlayerCounts)
+			{
+				string ammunitionKey = GetSupplyKey(sideKey, TTT_RSP_ECategory.AMMUNITION);
+				map<ResourceName, int> ammunition = m_mSupplies.Get(ammunitionKey);
+				int count;
+				if (!ammunition || !ammunition.Find(prefab, count))
+					continue;
+
+				AddCount(sideKey, TTT_RSP_ECategory.LAUNCHERS, prefab, count);
+				ammunition.Remove(prefab);
+				if (ammunition.IsEmpty())
+					m_mSupplies.Remove(ammunitionKey);
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void AddItem(string sideKey, notnull IEntity item)
 	{
-		// Sights, suppressors and the like on a weapon are part of it. Only its magazines count.
-		IEntity parent = item.GetParent();
-		if (parent && parent.FindComponent(BaseWeaponComponent) && !item.FindComponent(MagazineComponent))
+		if (IsPartOfParent(item))
 			return;
 
 		ResourceName prefab = SCR_ResourceNameUtils.GetPrefabName(item);
 		if (prefab.IsEmpty())
 			return;
 
-		TTT_RSP_ECategory category = m_Classifier.Classify(item, prefab, m_aLauncherWells);
-		if (category == TTT_RSP_ECategory.NONE)
-			return;
+		TTT_RSP_ECategory category = m_Classifier.Classify(item, prefab);
+		if (category != TTT_RSP_ECategory.NONE)
+			AddCount(sideKey, category, prefab, 1);
+	}
 
+	//------------------------------------------------------------------------------------------------
+	//! Is the item supplied together with whatever holds it?
+	protected bool IsPartOfParent(notnull IEntity item)
+	{
+		IEntity parent = item.GetParent();
+		if (!parent)
+			return false;
+
+		// Of everything mounted on a weapon only magazines count, and not the built-in round of a disposable launcher
+		BaseWeaponComponent weapon = BaseWeaponComponent.Cast(parent.FindComponent(BaseWeaponComponent));
+		if (weapon)
+			return !item.FindComponent(MagazineComponent) || TTT_RSP_ItemClassifier.IsDisposable(weapon);
+
+		// Medical kits can come with their contents, like the ones from ACE
+		if (!parent.FindComponent(BaseInventoryStorageComponent) || ChimeraCharacter.Cast(parent))
+			return false;
+
+		ResourceName parentPrefab = SCR_ResourceNameUtils.GetPrefabName(parent);
+		if (parentPrefab.IsEmpty())
+			return false;
+
+		TTT_RSP_ECategory category = m_Classifier.Classify(parent, parentPrefab);
+		return category == TTT_RSP_ECategory.MEDICAL_A || category == TTT_RSP_ECategory.MEDICAL_B || category == TTT_RSP_ECategory.MEDICAL_C;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void AddCount(string sideKey, TTT_RSP_ECategory category, ResourceName prefab, int count)
+	{
 		string key = GetSupplyKey(sideKey, category);
 		map<ResourceName, int> supplies = m_mSupplies.Get(key);
 		if (!supplies)
@@ -194,9 +249,9 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 			m_mSupplies.Set(key, supplies);
 		}
 
-		int count;
-		supplies.Find(prefab, count);
-		supplies.Set(prefab, count + 1);
+		int total;
+		supplies.Find(prefab, total);
+		supplies.Set(prefab, total + count);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -241,7 +296,21 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 	//! Works on clients, too. A category needs items of its own: B is not offered for A items alone.
 	bool HasSupply(FactionKey factionKey, TTT_RSP_ECategory category, string squadType = SQUAD_TYPE_STANDARD)
 	{
-		string sideKey = GetSideKey(factionKey, squadType);
+		if (m_sParsedAvailable != m_sAvailable)
+			ParseAvailable();
+
+		int mask;
+		if (!m_mAvailableMasks.Find(GetSideKey(factionKey, squadType), mask))
+			return false;
+
+		return (mask & TTT_RSP_CategoryHelper.GetBit(category)) != 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ParseAvailable()
+	{
+		m_sParsedAvailable = m_sAvailable;
+		m_mAvailableMasks.Clear();
 
 		array<string> sides = {};
 		m_sAvailable.Split(";", sides, true);
@@ -249,11 +318,9 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 		{
 			array<string> parts = {};
 			side.Split("=", parts, true);
-			if (parts.Count() == 2 && parts[0] == sideKey)
-				return (parts[1].ToInt() & TTT_RSP_CategoryHelper.GetBit(category)) != 0;
+			if (parts.Count() == 2)
+				m_mAvailableMasks.Set(parts[0], parts[1].ToInt());
 		}
-
-		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------

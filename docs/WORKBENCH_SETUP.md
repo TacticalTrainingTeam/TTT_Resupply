@@ -79,8 +79,11 @@ To turn another object into a resupply point, give it the same three components,
 | Radios, GPS and flashlights in equipment slots are listed | Unclear whether `GetItems()` covers these slots |
 | A disposable launcher is counted once and its built-in round not at all | Depends on how the prefab is built |
 | RPG rockets are under Launchers, 40 mm grenades under Ammunition | Recognised by magazine type |
-| Pouches and vests are not listed | Recognised as clothing or storage |
+| Pouches, vests and dog tags are not listed | Recognised by their components |
+| With ACE: a medic's kit is listed once and its contents are not | Depends on how the game reports items inside a kit |
+| No `Consumable is not known as medical` warning for medical items | If there is one, add an item rule for that prefab |
 | No `items did not fit` error | The volume or weight limit is too low or still 0, or the inventory was not ready |
+| No `Item failed after the crate was done` error | The game reported a failed item later than expected |
 | Items taken from a crate do not come back | If they do, the crate still has an arsenal component |
 | Crates near buildings or on slopes | The free spot search only looks at terrain |
 
