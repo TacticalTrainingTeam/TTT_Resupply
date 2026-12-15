@@ -12,10 +12,10 @@ This mod is a separate addon from the lobby and prefab system. It must work with
 | Milestone | State |
 |---|---|
 | 0 Helper test | Helper written, needs the test in Workbench |
-| 1 Database and classifier | Scripts written, not compiled or tested |
-| 2 Crates | Scripts and prefabs written, not compiled or tested |
-| 3 Resupply point and actions | Scripts and prefab written, not compiled or tested |
-| 4 Game Master | Scripts, prefabs and configs written, not compiled or tested. The right-click option depends on milestone 0 |
+| 1 Database and classifier | Works in the test world with US and USSR loadouts |
+| 2 Crates | Prefabs load. Equipment crate tested, the others not yet |
+| 3 Resupply point and actions | Prefab loads and offers crates in the test world. Not tested on a dedicated server |
+| 4 Game Master | Compiles, prefabs and configs load. Not tested in a Game Master mission. The right-click option depends on milestone 0 |
 | 5 Fit and finish | Translations (EN/DE) written, not tested. The rest is not started |
 
 Next steps in Workbench: [WORKBENCH_SETUP.md](WORKBENCH_SETUP.md)

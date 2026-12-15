@@ -2,7 +2,7 @@
 
 Arma Reforger mod. Records what players carry at mission start and lets logistics request crates with one squad's worth of supplies from designated resupply points.
 
-**Status:** the scripts for the database, crates, resupply point and Game Master are written, but have not been compiled or tested in Workbench. The prefabs and the test world were written by hand and have not been opened in Workbench.
+**Status:** the scripts compile, and all prefabs, configs and the test world load in Workbench without errors. In the test world the supplies are recorded and an Equipment crate was requested and filled. The other crates, dedicated servers and the Game Master are not tested yet.
 
 ## How it works
 

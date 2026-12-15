@@ -180,10 +180,11 @@ class TTT_RSP_ItemClassifier
 			return true;
 		}
 
-		// Other consumables are not always medical: ACE face paint is one, too
+		// Other consumables are not always medical: ACE face paint is one, too.
+		// Canteens and flasks are stamina kits and never medical, so they get no warning
 		if (!isArsenalMedical)
 		{
-			if (consumable)
+			if (consumable && type != SCR_EConsumableType.STAMINA_KIT)
 				Print(string.Format("[TTT Resupply] Consumable is not known as medical. Add an item rule if it is: %1", prefab), LogLevel.WARNING);
 
 			return false;
