@@ -1,0 +1,15 @@
+MetaFileClass {
+ Name "{5C0B7ED72DD7225A}Worlds/TTT_RSP_Test/TTT_RSP_Test.ent"
+ Configurations {
+  ENTResourceClass PC {
+  }
+  ENTResourceClass XBOX_ONE : PC {
+  }
+  ENTResourceClass XBOX_SERIES : PC {
+  }
+  ENTResourceClass PS4 : PC {
+  }
+  ENTResourceClass HEADLESS : PC {
+  }
+ }
+}

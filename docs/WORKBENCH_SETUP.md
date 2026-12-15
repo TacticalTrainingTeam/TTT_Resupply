@@ -4,11 +4,11 @@ The scripts are written but have never been compiled. Do these steps in order, a
 
 ## 1. Compile
 
-Open `addon.gproj` in Workbench, then compile in the Script Editor. Fix errors before going on.
+Add `addon/addon.gproj` and `dev/addon.gproj` to the Arma Reforger Tools launcher and open **TTT Resupply Dev**. Compile in the Script Editor and fix all errors before opening the test world. Otherwise Workbench may not know the mod's components, and saving the world could remove them.
 
 ## 2. Crate prefab
 
-1. Pick a vanilla crate that has an inventory, and create an inherited prefab in `Prefabs/Crates`, for example `TTT_RSP_Crate_Base.et`.
+1. Pick a vanilla crate that has an inventory, and create an inherited prefab in `addon/Prefabs/Crates`, for example `TTT_RSP_Crate_Base.et`.
 2. Check that it has a `RplComponent`, an inventory storage and an inventory storage manager.
 3. Add `TTT_RSP_CrateComponent`.
 4. Remove any default contents.
@@ -16,21 +16,23 @@ Open `addon.gproj` in Workbench, then compile in the Script Editor. Fix errors b
 
 One crate is enough for the first test. The eight variants can follow.
 
-## 3. Game mode
+## 3. Test world
 
-On the game mode entity of a test world in `Worlds`:
+The world file was written by hand and has not been opened in Workbench yet.
 
-1. Add `TTT_RSP_SupplyDatabaseComponent`.
-2. Set **Default Crate** to the crate prefab.
-
-The world also needs a faction manager and an entity catalog manager, which the vanilla game mode prefabs bring along.
+1. Open `dev/Worlds/TTT_RSP_Test/TTT_RSP_Test.ent`. It is the game's flat test world with a plain game mode, US and USSR factions, loadouts and one spawn point each.
+2. Select the game mode entity and check that it has `TTT_RSP_SupplyDatabaseComponent`. Add it if it is missing.
+3. Set **Default Crate** to the crate prefab.
+4. Check that the game mode has an `SCR_EntityCatalogManagerComponent`. Sorting is less accurate without it.
+5. Save the world.
 
 ## 4. Resupply point
 
-1. Create a prefab in `Prefabs/ResupplyPoints` from any suitable object.
+1. Create a prefab in `addon/Prefabs/ResupplyPoints` from any suitable object.
 2. Add a `RplComponent` and `TTT_RSP_ResupplyPointComponent`.
 3. Add an `ActionsManagerComponent` with one context.
 4. Under **Additional Actions**, add `TTT_RSP_RequestCrateAction` eight times, one per category, all on that context. Set the duration to about 5 seconds.
+5. Place the prefab in the test world, near the US spawn point.
 
 ## 5. Test
 

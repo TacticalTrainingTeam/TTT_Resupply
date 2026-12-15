@@ -1,0 +1,25 @@
+SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ coords 120.565 1 135.968
+}
+PerceptionManager PerceptionManager1 : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 121.466 1 135.952
+}
+SCR_BaseGameMode GameMode_Plain1 : "{1B76F75A3175E85C}Prefabs/MP/Modes/Plain/GameMode_Plain.et" {
+ components {
+  TTT_RSP_SupplyDatabaseComponent "{5A30296ACCC0211B}" {
+  }
+ }
+ coords 118.596 1 111.581
+}
+SCR_FactionManager FactionManager_USxUSSR1 : "{589540B35EBA8CDC}Prefabs/MP/Managers/Factions/FactionManager_USxUSSR.et" {
+ coords 119.59 1 111.581
+}
+SCR_LoadoutManager LoadoutManager_USxUSSR1 : "{97EF4C1A41F63DDB}Prefabs/MP/Managers/Loadouts/LoadoutManager_USxUSSR.et" {
+ coords 120.59 1 111.581
+}
+SCR_SpawnPoint SpawnPoint_US1 : "{5A2220DD0C16958B}Prefabs/MP/Spawning/SpawnPoint_US.et" {
+ coords 122.186 1 140.411
+}
+SCR_SpawnPoint SpawnPoint_USSR1 : "{4FEA25583D0975F7}Prefabs/MP/Spawning/SpawnPoint_USSR.et" {
+ coords 152.186 1 140.411
+}
