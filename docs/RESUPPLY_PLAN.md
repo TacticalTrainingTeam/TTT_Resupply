@@ -16,7 +16,7 @@ This mod is a separate addon from the lobby and prefab system. It must work with
 | 2 Crates | Scripts and prefabs written, not compiled or tested |
 | 3 Resupply point and actions | Scripts and prefab written, not compiled or tested |
 | 4 Game Master | Scripts, prefabs and configs written, not compiled or tested. The right-click option depends on milestone 0 |
-| 5 Fit and finish | Not started |
+| 5 Fit and finish | Translations (EN/DE) written, not tested. The rest is not started |
 
 Next steps in Workbench: [WORKBENCH_SETUP.md](WORKBENCH_SETUP.md)
 

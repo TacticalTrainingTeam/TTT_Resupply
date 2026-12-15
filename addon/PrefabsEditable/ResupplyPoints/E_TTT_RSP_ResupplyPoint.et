@@ -3,7 +3,7 @@ GenericEntity : "{D273AE8CD2492161}Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.
  components {
   SCR_EditableEntityComponent "{50D3CAE3D88828A5}" : "{996046FE206C699A}Prefabs/Editor/Components/Default_SCR_EditableEntityComponent.ct" {
    m_UIInfo SCR_EditableEntityUIInfo "{5298E609432D192D}" {
-    Name "Resupply Point"
+    Name "#TTT_RSP-Point_Name"
     m_aAuthoredLabels {
      CONTENT_MODDED
     }

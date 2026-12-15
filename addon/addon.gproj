@@ -7,6 +7,23 @@ GameProject {
  }
  Configurations {
   GameProjectConfig PC {
+   WidgetManagerSettings WidgetManagerSettings "{AC4BE58770485E02}" {
+    StringTables {
+     StringTableDefinition "{2268510440457F18}" {
+      StringTableSource "{41B9351B2A2EFD01}Language/TTT_Resupply_localization.st"
+      Languages {
+       LanguageDefinition "{7611E28121358F79}" {
+        Code "de_de"
+        StringTableRuntime "{C7DC92AC5870F603}Language/TTT_Resupply_localization.de_de.conf"
+       }
+       LanguageDefinition "{191E6C217D0F23E4}" {
+        Code "en_us"
+        StringTableRuntime "{9697E1B9468F414B}Language/TTT_Resupply_localization.en_us.conf"
+       }
+      }
+     }
+    }
+   }
   }
   GameProjectConfig XBOX_ONE {
   }

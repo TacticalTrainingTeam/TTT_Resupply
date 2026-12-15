@@ -230,20 +230,20 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	{
 		if (!IsOffered(category, user))
 		{
-			reason = "Not available";
+			reason = "#TTT_RSP-CannotPerform_NotAvailable";
 			return false;
 		}
 
 		int remaining;
 		if (GetRemaining(category, remaining) && remaining <= 0)
 		{
-			reason = "No crates left";
+			reason = "#TTT_RSP-CannotPerform_NoCratesLeft";
 			return false;
 		}
 
 		if (m_bCoolingDown)
 		{
-			reason = "Preparing next crate";
+			reason = "#TTT_RSP-CannotPerform_Preparing";
 			return false;
 		}
 
@@ -341,7 +341,7 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 		if (SCR_PlayerController.GetLocalPlayerId() != playerId)
 			return;
 
-		SCR_HintManagerComponent.ShowCustomHint("The crate could not be placed. Make sure there is free space around the resupply point.", "Resupply", 8);
+		SCR_HintManagerComponent.ShowCustomHint("#TTT_RSP-Hint_NoSpace", "#TTT_RSP-Hint_Title", 8);
 	}
 
 	//------------------------------------------------------------------------------------------------

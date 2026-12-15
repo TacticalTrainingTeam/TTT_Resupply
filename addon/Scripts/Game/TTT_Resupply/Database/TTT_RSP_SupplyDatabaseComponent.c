@@ -376,7 +376,7 @@ class TTT_RSP_SupplyDatabaseComponent : SCR_BaseGameModeComponent
 
 			foreach (ResourceName prefab, int count : supplies)
 			{
-				Print(string.Format("[TTT Resupply]   %1: %2 x %3", TTT_RSP_CategoryHelper.GetLabel(category), count, prefab));
+				Print(string.Format("[TTT Resupply]   %1: %2 x %3", typename.EnumToString(TTT_RSP_ECategory, category), count, prefab));
 			}
 		}
 	}

@@ -14,7 +14,7 @@ GenericEntity : "{9C4642487946A666}Prefabs/Props/Military/AmmoBoxes/EquipmentBox
    Enabled 1
    Attributes SCR_ItemAttributeCollection "{5476CDB2EAD8225E}" {
     ItemDisplayName SCR_InventoryUIInfo "{54F48AF1F3C103C1}" {
-     Name "Resupply crate"
+     Name "#TTT_RSP-Crate_Name"
      Description ""
     }
     m_Size SLOT_3x3

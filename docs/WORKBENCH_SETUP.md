@@ -117,9 +117,20 @@ This is the part most likely to fail, because the actions sit on an invisible he
 
 If the actions never appear, check the size of the box and the context radius on `TTT_RSP_AttachedPoint.et` first. Until that works, use the placeable point.
 
+### Translations
+
+All texts are in `addon/Language/TTT_Resupply_localization.st`, in English and German. To change one, open the file in the **String Editor**, edit it and build the runtime tables. The game only reads the two `.conf` files next to it.
+
+1. Open the string table and check that it lists all texts in both languages. Umlauts must be correct.
+2. Set the game to German, then to English. Check the requests, the crate names, the right-click options and the properties.
+3. If a text starts with `#TTT_RSP-`, the table is not loaded. Check the string table under **Widget Manager** in the project settings of TTT Resupply.
+4. Set the game to a third language, such as French. The texts should be English. If keys appear instead, add that language to the project settings.
+
+Log messages are always English.
+
 ### Test the rest
 
-1. Place **Resupply Point** from the asset browser, under military objects. Its name cannot be searched until it is in a string table.
+1. Place **Resupply Point** from the asset browser, under military objects.
 2. Open the properties of both kinds of points. Change each setting and check it as a player on the second client.
 3. Set Ammunition to 2 and leave the rest at 0, which means unlimited. The request shows "(2 left)" and is refused after two crates. Medical crates are still available.
 4. Right-click the point and choose **Restock resupply point**. The request shows "(2 left)" again. The option is hidden for points without a limit.

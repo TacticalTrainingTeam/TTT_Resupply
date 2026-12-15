@@ -29,7 +29,7 @@ GenericEntity {
       "default"
      }
      UIInfo UIInfo "{644F4C6F2DAB93AA}" {
-      Name "Request crate: Class V - Ammunition"
+      Name "#TTT_RSP-Category_Ammunition"
      }
      Duration 5
      "Sort Priority" 1
@@ -40,7 +40,7 @@ GenericEntity {
       "default"
      }
      UIInfo UIInfo "{CA91D3EB26188A76}" {
-      Name "Request crate: Class V - Grenades"
+      Name "#TTT_RSP-Category_Grenades"
      }
      Duration 5
      "Sort Priority" 2
@@ -51,7 +51,7 @@ GenericEntity {
       "default"
      }
      UIInfo UIInfo "{2B510166D9B6BBD3}" {
-      Name "Request crate: Class V - Launchers"
+      Name "#TTT_RSP-Category_Launchers"
      }
      Duration 5
      "Sort Priority" 3
@@ -62,7 +62,7 @@ GenericEntity {
       "default"
      }
      UIInfo UIInfo "{7D209CB670E30FC6}" {
-      Name "Request crate: Class V - Explosives"
+      Name "#TTT_RSP-Category_Explosives"
      }
      Duration 5
      "Sort Priority" 4
@@ -73,7 +73,7 @@ GenericEntity {
       "default"
      }
      UIInfo UIInfo "{F126455E5BA890F5}" {
-      Name "Request crate: Class VIII - A"
+      Name "#TTT_RSP-Category_MedicalA"
      }
      Duration 5
      "Sort Priority" 5
@@ -84,7 +84,7 @@ GenericEntity {
       "default"
      }
      UIInfo UIInfo "{65E2F2ED0BD98C14}" {
-      Name "Request crate: Class VIII - B"
+      Name "#TTT_RSP-Category_MedicalB"
      }
      Duration 5
      "Sort Priority" 6
@@ -95,7 +95,7 @@ GenericEntity {
       "default"
      }
      UIInfo UIInfo "{1A3988FD4D19E6E7}" {
-      Name "Request crate: Class VIII - C"
+      Name "#TTT_RSP-Category_MedicalC"
      }
      Duration 5
      "Sort Priority" 7
@@ -106,7 +106,7 @@ GenericEntity {
       "default"
      }
      UIInfo UIInfo "{B074A69B4D9AF3BF}" {
-      Name "Request crate: Class II - Equipment"
+      Name "#TTT_RSP-Category_Equipment"
      }
      Duration 5
      "Sort Priority" 8

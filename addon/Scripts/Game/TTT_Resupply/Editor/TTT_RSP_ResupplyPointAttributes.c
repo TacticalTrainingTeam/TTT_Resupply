@@ -81,7 +81,7 @@ class TTT_RSP_FactionEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
 	protected void FillValues()
 	{
 		m_aValues = {};
-		AddValue("Everyone");
+		AddValue("#TTT_RSP-Attribute_Faction_Everyone");
 
 		FactionManager factionManager = GetGame().GetFactionManager();
 		if (!factionManager)
@@ -96,7 +96,7 @@ class TTT_RSP_FactionEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
 		// Only offered if it is the current value
 		SCR_BaseEditorAttributeVar var = GetVariableOrCopy();
 		if (var && var.GetInt() > count)
-			AddValue("Unknown faction (nobody)");
+			AddValue("#TTT_RSP-Attribute_Faction_Unknown");
 	}
 
 	//------------------------------------------------------------------------------------------------

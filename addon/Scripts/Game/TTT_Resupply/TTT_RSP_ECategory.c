@@ -16,23 +16,22 @@ enum TTT_RSP_ECategory
 class TTT_RSP_CategoryHelper
 {
 	//------------------------------------------------------------------------------------------------
-	//! Text shown to players.
-	// TODO: replace with string table keys (EN/DE) once the table exists, it has to be made in Workbench
+	//! String table key of the text shown to players. Use the enum name in logs, because a server may not translate.
 	static string GetLabel(TTT_RSP_ECategory category)
 	{
 		switch (category)
 		{
-			case TTT_RSP_ECategory.AMMUNITION: return "Class V - Ammunition";
-			case TTT_RSP_ECategory.GRENADES: return "Class V - Grenades";
-			case TTT_RSP_ECategory.LAUNCHERS: return "Class V - Launchers";
-			case TTT_RSP_ECategory.EXPLOSIVES: return "Class V - Explosives";
-			case TTT_RSP_ECategory.MEDICAL_A: return "Class VIII - A";
-			case TTT_RSP_ECategory.MEDICAL_B: return "Class VIII - B";
-			case TTT_RSP_ECategory.MEDICAL_C: return "Class VIII - C";
-			case TTT_RSP_ECategory.EQUIPMENT: return "Class II - Equipment";
+			case TTT_RSP_ECategory.AMMUNITION: return "#TTT_RSP-Category_Ammunition";
+			case TTT_RSP_ECategory.GRENADES: return "#TTT_RSP-Category_Grenades";
+			case TTT_RSP_ECategory.LAUNCHERS: return "#TTT_RSP-Category_Launchers";
+			case TTT_RSP_ECategory.EXPLOSIVES: return "#TTT_RSP-Category_Explosives";
+			case TTT_RSP_ECategory.MEDICAL_A: return "#TTT_RSP-Category_MedicalA";
+			case TTT_RSP_ECategory.MEDICAL_B: return "#TTT_RSP-Category_MedicalB";
+			case TTT_RSP_ECategory.MEDICAL_C: return "#TTT_RSP-Category_MedicalC";
+			case TTT_RSP_ECategory.EQUIPMENT: return "#TTT_RSP-Category_Equipment";
 		}
 
-		return "Unknown";
+		return "#TTT_RSP-Category_Unknown";
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -7,7 +7,7 @@ GenericEntity : "{20EBF67CC7D67525}Prefabs/Crates/TTT_RSP_Crate_Base.et" {
   SCR_UniversalInventoryStorageComponent "{5476A2F100DF4EFF}" {
    Attributes SCR_ItemAttributeCollection "{5476CDB2EAD8225E}" {
     ItemDisplayName SCR_InventoryUIInfo "{54F48AF1F3C103C1}" {
-     Name "Class V - Explosives"
+     Name "#TTT_RSP-Category_Explosives"
     }
    }
   }
