@@ -195,9 +195,17 @@ class TTT_RSP_CooldownEditorAttribute : SCR_BaseValueListEditorAttribute
 	}
 }
 
+//! Stock of one category. 0: unlimited.
+//! The game allows each setting class only once per object, so every category has its own class below.
 [BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
-class TTT_RSP_CrateLimitEditorAttribute : SCR_BaseValueListEditorAttribute
+class TTT_RSP_StockEditorAttribute : SCR_BaseValueListEditorAttribute
 {
+	//------------------------------------------------------------------------------------------------
+	protected TTT_RSP_ECategory GetCategory()
+	{
+		return TTT_RSP_ECategory.NONE;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
 	{
@@ -205,14 +213,63 @@ class TTT_RSP_CrateLimitEditorAttribute : SCR_BaseValueListEditorAttribute
 		if (!point)
 			return null;
 
-		return SCR_BaseEditorAttributeVar.CreateFloat(point.GetCrateLimit());
+		return SCR_BaseEditorAttributeVar.CreateFloat(point.GetFullStock(GetCategory()));
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Only called if the Game Master changed the value, so other changes do not restock
 	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
 	{
 		TTT_RSP_ResupplyPointComponent point = TTT_RSP_AttachedPointComponent.FindPoint(item);
 		if (var && point)
-			point.SetCrateLimit(Math.Round(var.GetFloat()));
+			point.SetFullStock(GetCategory(), Math.Round(var.GetFloat()));
 	}
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_StockAmmunitionEditorAttribute : TTT_RSP_StockEditorAttribute
+{
+	override protected TTT_RSP_ECategory GetCategory() { return TTT_RSP_ECategory.AMMUNITION; }
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_StockGrenadesEditorAttribute : TTT_RSP_StockEditorAttribute
+{
+	override protected TTT_RSP_ECategory GetCategory() { return TTT_RSP_ECategory.GRENADES; }
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_StockLaunchersEditorAttribute : TTT_RSP_StockEditorAttribute
+{
+	override protected TTT_RSP_ECategory GetCategory() { return TTT_RSP_ECategory.LAUNCHERS; }
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_StockExplosivesEditorAttribute : TTT_RSP_StockEditorAttribute
+{
+	override protected TTT_RSP_ECategory GetCategory() { return TTT_RSP_ECategory.EXPLOSIVES; }
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_StockMedicalAEditorAttribute : TTT_RSP_StockEditorAttribute
+{
+	override protected TTT_RSP_ECategory GetCategory() { return TTT_RSP_ECategory.MEDICAL_A; }
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_StockMedicalBEditorAttribute : TTT_RSP_StockEditorAttribute
+{
+	override protected TTT_RSP_ECategory GetCategory() { return TTT_RSP_ECategory.MEDICAL_B; }
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_StockMedicalCEditorAttribute : TTT_RSP_StockEditorAttribute
+{
+	override protected TTT_RSP_ECategory GetCategory() { return TTT_RSP_ECategory.MEDICAL_C; }
+}
+
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_StockEquipmentEditorAttribute : TTT_RSP_StockEditorAttribute
+{
+	override protected TTT_RSP_ECategory GetCategory() { return TTT_RSP_ECategory.EQUIPMENT; }
 }

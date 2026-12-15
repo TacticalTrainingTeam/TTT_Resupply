@@ -38,7 +38,7 @@ The mod runs in the background of every mission and needs no setup. Without a re
 | Squad types | One type, "standard", for all squads. The average is calculated per type | Squads are expected to have the same setup. A weapons squad can be added later, see "Later: weapons squad" |
 | Very rare items | Rounded up to at least 1 | One machine gunner on the side still gets ammunition |
 | Late joiners | Added to the database on first spawn. Respawns are ignored | Otherwise counts grow with every death. The database is a snapshot of the starting equipment, so changing sides later is not recorded either |
-| Crate limit | Unlimited, with a 30 s cooldown per point. Optional limit per category | Simple to start, can be tightened per mission |
+| Stock | Unlimited, with a 30 s cooldown per point. Each category can get a limit, for example 10 Ammunition and unlimited medical crates. Every depot or vehicle has its own stock. The Game Master can restock it. Crates cannot be returned | Works without setup, can be tightened per mission |
 | Who can use a point | Any side, or restricted to one faction | Set on the point |
 | Underbarrel grenades | Ammunition | They feed a weapon |
 | Smoke, flares and other hand-thrown items | Grenades | |
@@ -129,7 +129,7 @@ The ACE Medical mods on the TTT server are the main reason for steps 1 and 3: th
 
 ### 3. `TTT_RSP_ResupplyPointComponent`
 
-- Settings: enabled, faction, allowed categories, cooldown, limit per category, multiplier, spawn offset.
+- Settings: enabled, faction, allowed categories, cooldown, stock per category (not set: unlimited), multiplier, spawn offset.
 - Replicates enabled state, cooldown and remaining crates, so clients show the correct action text.
 - Finds a free spot beside the object for the crate. If there is none, the player gets a message.
 
@@ -137,7 +137,7 @@ The ACE Medical mods on the TTT server are the main reason for steps 1 and 3: th
 
 - Two attributes: the category, and the squad type (default "standard"). The action text uses its crate label, for example "Request crate: Class V – Grenades".
 - `CanBeShownScript`: the point is enabled and the category allowed. A medical crate is also hidden when the mission's database contains no items of that level itself, so C is hidden for now. The server replicates this, since the database exists only there.
-- `CanBePerformedScript`: faction, cooldown and limit, each with a readable reason. No check of role or training.
+- `CanBePerformedScript`: faction, cooldown and stock, each with a readable reason. No check of role or training.
 - `CanBroadcastScript` returns false. `PerformAction` creates the crate only on the server.
 - A hold time of about 5 s, set on the action.
 
@@ -157,7 +157,8 @@ The ACE Medical mods on the TTT server are the main reason for steps 1 and 3: th
 **Game Master:**
 - The ready-made resupply point can be placed from the asset browser.
 - Right-click on an object: "Make resupply point" / "Remove resupply point", based on `SCR_SelectedEntitiesContextAction`.
-- Faction, categories and limits are edited in the object's properties, based on `SCR_BaseEditorAttribute`.
+- Right-click on a resupply point with a limited category: "Restock resupply point" fills every limited category up to its set number.
+- Faction, categories and stock are edited in the object's properties, based on `SCR_BaseEditorAttribute`.
 
 **Main technical limitation:** the published script API has calls to read an object's actions, but none to add one while the mission runs. So the right-click option cannot put the action on the object itself. It spawns a small invisible helper that carries the actions and follows the object. Milestone 0 tests this.
 

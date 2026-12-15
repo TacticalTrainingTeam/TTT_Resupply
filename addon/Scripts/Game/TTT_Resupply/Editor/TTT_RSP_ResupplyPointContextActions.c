@@ -54,3 +54,31 @@ class TTT_RSP_RemoveResupplyPointContextAction : SCR_SelectedEntitiesContextActi
 			helper.Remove();
 	}
 }
+
+//! Game Master: fill up the limited categories of any resupply point
+[BaseContainerProps(), SCR_BaseContainerCustomTitleUIInfo("m_Info")]
+class TTT_RSP_RestockContextAction : SCR_SelectedEntitiesContextAction
+{
+	//------------------------------------------------------------------------------------------------
+	//! Hidden for points without a limit, there is nothing to fill up
+	override bool CanBeShown(SCR_EditableEntityComponent selectedEntity, vector cursorWorldPosition, int flags)
+	{
+		TTT_RSP_ResupplyPointComponent point = TTT_RSP_AttachedPointComponent.FindPoint(selectedEntity);
+		return point && point.HasLimitedStock();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override bool CanBePerformed(SCR_EditableEntityComponent selectedEntity, vector cursorWorldPosition, int flags)
+	{
+		return CanBeShown(selectedEntity, cursorWorldPosition, flags);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Runs on the server
+	override void Perform(SCR_EditableEntityComponent selectedEntity, vector cursorWorldPosition)
+	{
+		TTT_RSP_ResupplyPointComponent point = TTT_RSP_AttachedPointComponent.FindPoint(selectedEntity);
+		if (point)
+			point.Restock();
+	}
+}

@@ -6,6 +6,8 @@ class TTT_RSP_ResupplyPointComponentClass : ScriptComponentClass
 //! Creates crates on request. See part 3 of docs/RESUPPLY_PLAN.md
 class TTT_RSP_ResupplyPointComponent : ScriptComponent
 {
+	protected static const int UNLIMITED = -1;
+
 	[Attribute("1", desc: "Players can request crates here.", category: "TTT Resupply"), RplProp()]
 	protected bool m_bEnabled;
 
@@ -18,8 +20,8 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	[Attribute("30", desc: "Seconds until the next crate can be requested.", params: "0 inf", category: "TTT Resupply")]
 	protected float m_fCooldown;
 
-	[Attribute("0", desc: "Crates available per category. 0: unlimited.", params: "0 inf", category: "TTT Resupply")]
-	protected int m_iCrateLimit;
+	[Attribute(desc: "Limited categories. Categories that are not listed are unlimited.", category: "TTT Resupply")]
+	protected ref array<ref TTT_RSP_StockEntry> m_aStock;
 
 	[Attribute("10", desc: "Crates appear within this distance in meters.", params: "2 50", category: "TTT Resupply")]
 	protected float m_fSpawnRadius;
@@ -31,11 +33,12 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	[RplProp()]
 	protected bool m_bCoolingDown;
 
-	//! Categories that have reached the crate limit
+	//! Crates left, by category. UNLIMITED if the category has no limit.
 	[RplProp()]
-	protected int m_iExhaustedMask;
+	protected ref array<int> m_aRemaining = {};
 
-	protected ref map<TTT_RSP_ECategory, int> m_mIssued = new map<TTT_RSP_ECategory, int>();
+	//! Crates after a restock, by category. 0: unlimited. Server only.
+	protected ref array<int> m_aFullStock = {};
 
 	//------------------------------------------------------------------------------------------------
 	//! Finds the point on the entity itself or on a parent, so a helper entity can carry the actions
@@ -126,20 +129,76 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 
 	//------------------------------------------------------------------------------------------------
 	//! Only up to date on the server
-	int GetCrateLimit()
+	//! \return Crates after a restock, 0 if unlimited
+	int GetFullStock(TTT_RSP_ECategory category)
 	{
-		return m_iCrateLimit;
+		if (!m_aFullStock.IsIndexValid(category))
+			return 0;
+
+		return m_aFullStock[category];
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Server only. Crates issued before count towards the new limit.
-	void SetCrateLimit(int limit)
+	//! Sets the stock of a category and fills it up. Server only.
+	//! \param[in] crates 0: unlimited
+	void SetFullStock(TTT_RSP_ECategory category, int crates)
 	{
-		if (!Replication.IsServer() || m_iCrateLimit == limit)
+		if (!Replication.IsServer() || !m_aFullStock.IsIndexValid(category))
 			return;
 
-		m_iCrateLimit = limit;
-		UpdateExhausted();
+		m_aFullStock[category] = Math.MaxInt(crates, 0);
+		FillUp(category);
+		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Fills up all limited categories. Server only.
+	void Restock()
+	{
+		if (!Replication.IsServer())
+			return;
+
+		for (int category = 0, count = m_aFullStock.Count(); category < count; category++)
+		{
+			FillUp(category);
+		}
+
+		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void FillUp(int category)
+	{
+		if (m_aFullStock[category] > 0)
+			m_aRemaining[category] = m_aFullStock[category];
+		else
+			m_aRemaining[category] = UNLIMITED;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Works on clients, too
+	//! \param[out] remaining Crates left
+	//! \return False if the category is unlimited
+	bool GetRemaining(TTT_RSP_ECategory category, out int remaining)
+	{
+		if (!m_aRemaining.IsIndexValid(category) || m_aRemaining[category] == UNLIMITED)
+			return false;
+
+		remaining = m_aRemaining[category];
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Works on clients, too
+	bool HasLimitedStock()
+	{
+		foreach (int remaining : m_aRemaining)
+		{
+			if (remaining != UNLIMITED)
+				return true;
+		}
+
+		return false;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -173,7 +232,8 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 			return false;
 		}
 
-		if ((m_iExhaustedMask & TTT_RSP_CategoryHelper.GetBit(category)) != 0)
+		int remaining;
+		if (GetRemaining(category, remaining) && remaining <= 0)
 		{
 			reason = "No crates left";
 			return false;
@@ -222,37 +282,18 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 			return;
 		}
 
-		CountIssued(category);
+		TakeFromStock(category);
 		StartCooldown();
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void CountIssued(TTT_RSP_ECategory category)
+	protected void TakeFromStock(TTT_RSP_ECategory category)
 	{
-		int issued;
-		m_mIssued.Find(category, issued);
-		issued++;
-		m_mIssued.Set(category, issued);
-		UpdateExhausted();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected void UpdateExhausted()
-	{
-		int mask;
-		if (m_iCrateLimit > 0)
-		{
-			foreach (TTT_RSP_ECategory category, int issued : m_mIssued)
-			{
-				if (issued >= m_iCrateLimit)
-					mask |= TTT_RSP_CategoryHelper.GetBit(category);
-			}
-		}
-
-		if (mask == m_iExhaustedMask)
+		int remaining;
+		if (!GetRemaining(category, remaining))
 			return;
 
-		m_iExhaustedMask = mask;
+		m_aRemaining[category] = Math.MaxInt(remaining - 1, 0);
 		Replication.BumpMe();
 	}
 
@@ -302,13 +343,39 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	{
 		super.OnPostInit(owner);
 
+		// Clients receive later changes after this
+		InitStock();
+
 		if (!m_aBlockedCategories)
 			return;
 
-		// Clients receive later changes after this
 		foreach (TTT_RSP_ECategory category : m_aBlockedCategories)
 		{
 			m_iBlockedMask |= TTT_RSP_CategoryHelper.GetBit(category);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void InitStock()
+	{
+		m_aFullStock.Clear();
+		m_aRemaining.Clear();
+		for (int i = 0; i <= TTT_RSP_ECategory.EQUIPMENT; i++)
+		{
+			m_aFullStock.Insert(0);
+			m_aRemaining.Insert(UNLIMITED);
+		}
+
+		if (!m_aStock)
+			return;
+
+		foreach (TTT_RSP_StockEntry entry : m_aStock)
+		{
+			if (!entry)
+				continue;
+
+			m_aFullStock[entry.m_eCategory] = Math.MaxInt(entry.m_iCrates, 0);
+			FillUp(entry.m_eCategory);
 		}
 	}
 

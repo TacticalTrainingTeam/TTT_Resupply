@@ -15,6 +15,12 @@ class TTT_RSP_RequestCrateAction : ScriptedUserAction
 	override bool GetActionNameScript(out string outName)
 	{
 		outName = string.Format("Request crate: %1", TTT_RSP_CategoryHelper.GetLabel(m_eCategory));
+
+		int remaining;
+		TTT_RSP_ResupplyPointComponent point = GetPoint();
+		if (point && point.GetRemaining(m_eCategory, remaining))
+			outName += string.Format(" (%1 left)", remaining);
+
 		return true;
 	}
 

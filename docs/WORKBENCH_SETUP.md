@@ -60,7 +60,19 @@ The prefab is `addon/Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.et`, a stack o
 4. Check that the context sits where players look at the boxes. Adjust its offset and radius if the actions are hard to reach.
 5. In the test world, check that both points stand on the ground and have free space around them.
 
-Settings on `TTT_RSP_ResupplyPointComponent`: faction, blocked categories, cooldown (30 s), crate limit per category (0 = unlimited) and the distance in which crates appear (10 m).
+Settings on `TTT_RSP_ResupplyPointComponent`: faction, blocked categories, cooldown (30 s), stock and the distance in which crates appear (10 m).
+
+### Limited stock
+
+Without any setup every crate is unlimited. To limit a category, add an entry to **Stock** and set the number of crates. Categories that are not listed stay unlimited, so types can be mixed:
+
+| Entry | Result |
+|---|---|
+| Ammunition, 10 | 10 Ammunition crates |
+| Launchers, 2 | 2 Launchers crates |
+| No entry for Medical A and B | Unlimited medical crates |
+
+Every depot or vehicle has its own stock. One request uses one crate from the stock, even if a large load is split into several boxes. To not offer a category at all, use the blocked categories.
 
 To turn another object into a resupply point, give it the same three components, or copy them from this prefab. Objects that already have an actions manager keep theirs and only need the eight actions.
 
@@ -85,7 +97,7 @@ The test world has no Game Master, so use a Game Master mission. It needs no pre
 | `Prefabs/ResupplyPoints/TTT_RSP_AttachedPoint.et` | The invisible helper. It has a box on the `Interaction` layer, eight actions and no model |
 | `PrefabsEditable/ResupplyPoints/E_TTT_RSP_ResupplyPoint.et` | The placeable resupply point. It has `SCR_EditableEntityComponent` and is flagged as placeable |
 | `Configs/Editor/ActionLists/Context/TempEdit.conf` | Shows our two actions **and** the game's own |
-| `Configs/Editor/AttributeLists/Edit.conf` | Shows our five settings **and** the game's own |
+| `Configs/Editor/AttributeLists/Edit.conf` | Shows our twelve settings **and** the game's own |
 | `Configs/Editor/PlaceableEntities/Objects/Structures_Military.conf` | Shows our prefab **and** the game's own |
 
 If a config shows only our entries, the game's entries are gone for every Game Master. Do not publish it. Create the file again with **Override in TTT Resupply** and add our entries there.
@@ -108,7 +120,10 @@ If the actions never appear, check the size of the box and the context radius on
 
 1. Place **Resupply Point** from the asset browser, under military objects. Its name cannot be searched until it is in a string table.
 2. Open the properties of both kinds of points. Change each setting and check it as a player on the second client.
-3. Open the properties of an ordinary object. None of our settings are shown.
+3. Set Ammunition to 2 and leave the rest at 0, which means unlimited. The request shows "(2 left)" and is refused after two crates. Medical crates are still available.
+4. Right-click the point and choose **Restock resupply point**. The request shows "(2 left)" again. The option is hidden for points without a limit.
+5. Make a second point and check that its stock is separate.
+6. Open the properties of an ordinary object. None of our settings are shown.
 
 Only objects the Game Master can select can become resupply points. Buildings that are part of the map cannot. Points made with a right-click are not stored in Game Master saves.
 
