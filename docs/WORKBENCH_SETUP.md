@@ -96,3 +96,15 @@ TTT_RSP_SupplyDatabaseComponent database = TTT_RSP_SupplyDatabaseComponent.GetIn
 if (database)
 	database.RegisterPlayer(playerId);
 ```
+
+## Publishing
+
+Publish only the `addon` project (grey preview), never `dev` (red preview).
+
+| Image | Use |
+|---|---|
+| `addon/thumbnail.png` | Mod preview, 512 x 512 |
+| `docs/workshop/preview_16x9.png` | Wide preview, 1280 x 720, if the publish dialog asks for one |
+| `docs/workshop/ttt-logo.png` | Original logo without text, for textures such as mission images |
+
+The logo and colours come from the [TTT corporate design page](https://wiki.tacticalteam.de/de/TTT-PR/Corporate-Identity). It allows use in other media only after checking with the PR team, so do that before the first public release.
