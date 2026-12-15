@@ -1,0 +1,122 @@
+GenericEntity {
+ ID "78B0C7521AEF7A05"
+ components {
+  RigidBody "{D983B3C1F6BACDD0}" {
+   ResponseIndex "NoCollision"
+   Geometries {
+    PhysicsBoxGeometry UserAction {
+     LayerPreset "Interaction"
+     Extents 0.8 1 0.8
+    }
+   }
+   Static 1
+  }
+  TTT_RSP_AttachedPointComponent "{F78CF80DA0BA5102}" {
+  }
+  TTT_RSP_ResupplyPointComponent "{5BF6065308D2006C}" {
+  }
+  ActionsManagerComponent "{040D0215E5F571BD}" {
+   ActionContexts {
+    UserActionContext "{298A84FCCB2D30AA}" {
+     ContextName "default"
+     Position PointInfo "{E45FBA835CB62156}" {
+     }
+     Radius 1.5
+    }
+   }
+   additionalActions {
+    TTT_RSP_RequestCrateAction "{FF4761441FBF8119}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{1E085734EA08B2AD}" {
+      Name "Request crate: Class V - Ammunition"
+     }
+     Duration 5
+     "Sort Priority" 1
+     m_eCategory AMMUNITION
+    }
+    TTT_RSP_RequestCrateAction "{86852090E259BEF3}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{F71BA3855C4502FB}" {
+      Name "Request crate: Class V - Grenades"
+     }
+     Duration 5
+     "Sort Priority" 2
+     m_eCategory GRENADES
+    }
+    TTT_RSP_RequestCrateAction "{3268949814D90A60}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{AD07FEDB1526909D}" {
+      Name "Request crate: Class V - Launchers"
+     }
+     Duration 5
+     "Sort Priority" 3
+     m_eCategory LAUNCHERS
+    }
+    TTT_RSP_RequestCrateAction "{52D76793A37CE83A}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{C81669A86D7F876B}" {
+      Name "Request crate: Class V - Explosives"
+     }
+     Duration 5
+     "Sort Priority" 4
+     m_eCategory EXPLOSIVES
+    }
+    TTT_RSP_RequestCrateAction "{83ACE1FD5350D3DE}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{D574DA9797BC9FB7}" {
+      Name "Request crate: Class VIII - A"
+     }
+     Duration 5
+     "Sort Priority" 5
+     m_eCategory MEDICAL_A
+    }
+    TTT_RSP_RequestCrateAction "{640E756D177BC3B5}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{7494F5EDB1E77591}" {
+      Name "Request crate: Class VIII - B"
+     }
+     Duration 5
+     "Sort Priority" 6
+     m_eCategory MEDICAL_B
+    }
+    TTT_RSP_RequestCrateAction "{94854B691678A55A}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{AE2051C1D4217329}" {
+      Name "Request crate: Class VIII - C"
+     }
+     Duration 5
+     "Sort Priority" 7
+     m_eCategory MEDICAL_C
+    }
+    TTT_RSP_RequestCrateAction "{FABBB432288E6AA2}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{974564BACC5907A9}" {
+      Name "Request crate: Class II - Equipment"
+     }
+     Duration 5
+     "Sort Priority" 8
+     m_eCategory EQUIPMENT
+    }
+   }
+  }
+  RplComponent "{EEE4E29F839DF73B}" {
+   Streamable Disabled
+  }
+ }
+}

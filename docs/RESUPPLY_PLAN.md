@@ -11,11 +11,11 @@ This mod is a separate addon from the lobby and prefab system. It must work with
 
 | Milestone | State |
 |---|---|
-| 0 Helper test | Not started, needs Workbench |
+| 0 Helper test | Helper written, needs the test in Workbench |
 | 1 Database and classifier | Scripts written, not compiled or tested |
 | 2 Crates | Scripts and prefabs written, not compiled or tested |
 | 3 Resupply point and actions | Scripts and prefab written, not compiled or tested |
-| 4 Game Master | Not started, depends on milestone 0 |
+| 4 Game Master | Scripts, prefabs and configs written, not compiled or tested. The right-click option depends on milestone 0 |
 | 5 Fit and finish | Not started |
 
 Next steps in Workbench: [WORKBENCH_SETUP.md](WORKBENCH_SETUP.md)
@@ -157,7 +157,11 @@ The ACE Medical mods on the TTT server are the main reason for steps 1 and 3: th
 - Right-click on an object: "Make resupply point" / "Remove resupply point", based on `SCR_SelectedEntitiesContextAction`.
 - Faction, categories and limits are edited in the object's properties, based on `SCR_BaseEditorAttribute`.
 
-**Main technical limitation:** the published script API has calls to read an object's actions, but none to add one while the mission runs. So the right-click option cannot put the action on the object itself. It spawns a small invisible helper that carries the actions and attaches it to the object. Milestone 0 tests this.
+**Main technical limitation:** the published script API has calls to read an object's actions, but none to add one while the mission runs. So the right-click option cannot put the action on the object itself. It spawns a small invisible helper that carries the actions and follows the object. Milestone 0 tests this.
+
+- The helper needs a collision box on the `Interaction` layer. The game's documentation says objects without a physical body cannot be interacted with.
+- It follows the object instead of being its child. Otherwise a client that stops streaming the object would probably delete the helper too.
+- It sits on the side of the object closest to the click, so it does not cover the object's other actions, such as vehicle doors.
 
 ## Later: weapons squad
 
@@ -172,7 +176,7 @@ Not part of the first version. A weapons squad (for example M240 instead of M249
 
 | # | Milestone | Done when |
 |---|---|---|
-| 0 | **Helper test.** Attach an invisible helper with one action to a crate, a tent and a vehicle | The action is visible and usable on all three, on a dedicated server with a second client, and follows the moving vehicle |
+| 0 | **Helper test.** Use the right-click option on a crate, a tent and a vehicle | The action is visible and usable on all three, on a dedicated server with a second client, and follows the moving vehicle |
 | 1 | **Database and classifier** | The log lists the right items and counts for a US and a Soviet squad, and one squad with modded gear |
 | 2 | **Crates** | A test call creates all eight crates with the right contents; nothing is missing |
 | 3 | **Resupply point and actions, Workbench** | A player gets a crate on a dedicated server. Two players pressing at once get one crate, not two |
@@ -203,7 +207,7 @@ If milestone 0 fails, the fallback for the Game Master is the placeable resupply
 ## Still to verify
 
 - Milestone 0, above.
-- Game Master: the source comments say `PerformOwner` runs for the player who used the context action, which implies `Perform` runs on the server. Confirm in a test.
+- Game Master: whether the overridden configs add to the game's entries, also together with ACE. Published mods do it the same way.
 - How vanilla and ACE catalogs label magazines, rockets, medical items, explosives and detonators. The table in part 2 is derived from the enum names.
 - Whether `GetItems()` returns items in equipment slots. If not, read them through `SCR_GadgetManagerComponent`.
 - ACE items: the source lists them as `HEAL` with their own consumable types, and each has a built-in rule. Confirm in the database log.

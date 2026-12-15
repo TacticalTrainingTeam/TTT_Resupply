@@ -2,7 +2,7 @@
 
 Arma Reforger mod. Records what players carry at mission start and lets logistics request crates with one squad's worth of supplies from designated resupply points.
 
-**Status:** the scripts for the database, crates and resupply point are written, but have not been compiled or tested in Workbench. The prefabs and the test world were written by hand and have not been opened in Workbench.
+**Status:** the scripts for the database, crates, resupply point and Game Master are written, but have not been compiled or tested in Workbench. The prefabs and the test world were written by hand and have not been opened in Workbench.
 
 The full design and build order: [docs/RESUPPLY_PLAN.md](docs/RESUPPLY_PLAN.md)
 
@@ -32,9 +32,11 @@ When creating a prefab or config for the mod, check that it is saved in **TTT Re
 | Folder | Contents |
 |---|---|
 | `addon/Configs/TTT_Resupply` | Category overrides, medical A/B/C list |
+| `addon/Configs/Editor` | Game Master entries. These files extend game configs, so keep their names and IDs |
 | `addon/Language` | Translations (EN/DE) |
 | `addon/Prefabs/Crates` | Crate prefabs, one per category |
 | `addon/Prefabs/ResupplyPoints` | Ready-made resupply point and Game Master helper |
+| `addon/PrefabsEditable` | Resupply point for the Game Master asset browser |
 | `addon/Scripts/Game/TTT_Resupply` | Scripts. Class prefix `TTT_RSP_` |
 | `dev/Worlds/TTT_RSP_Test` | Test world |
 | `docs` | Plan, Workbench setup and test guide |

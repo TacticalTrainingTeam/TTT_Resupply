@@ -9,7 +9,7 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	[Attribute("1", desc: "Players can request crates here.", category: "TTT Resupply"), RplProp()]
 	protected bool m_bEnabled;
 
-	[Attribute("", desc: "Only this faction can use the point. Empty: everyone.", category: "TTT Resupply")]
+	[Attribute("", desc: "Only this faction can use the point. Empty: everyone.", category: "TTT Resupply"), RplProp()]
 	protected FactionKey m_sFactionKey;
 
 	[Attribute(uiwidget: UIWidgets.ComboBox, desc: "Categories that are not offered here.", enums: ParamEnumArray.FromEnum(TTT_RSP_ECategory), category: "TTT Resupply")]
@@ -23,6 +23,10 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 
 	[Attribute("10", desc: "Crates appear within this distance in meters.", params: "2 50", category: "TTT Resupply")]
 	protected float m_fSpawnRadius;
+
+	//! Categories that are not offered. Starts with m_aBlockedCategories, the Game Master can change it.
+	[RplProp()]
+	protected int m_iBlockedMask;
 
 	[RplProp()]
 	protected bool m_bCoolingDown;
@@ -67,13 +71,85 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	FactionKey GetFactionKey()
+	{
+		return m_sFactionKey;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server only
+	//! \param[in] factionKey Empty: everyone
+	void SetFactionKey(FactionKey factionKey)
+	{
+		if (!Replication.IsServer() || m_sFactionKey == factionKey)
+			return;
+
+		m_sFactionKey = factionKey;
+		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	bool IsBlocked(TTT_RSP_ECategory category)
+	{
+		return (m_iBlockedMask & TTT_RSP_CategoryHelper.GetBit(category)) != 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server only
+	void SetBlocked(TTT_RSP_ECategory category, bool blocked)
+	{
+		if (!Replication.IsServer() || IsBlocked(category) == blocked)
+			return;
+
+		if (blocked)
+			m_iBlockedMask |= TTT_RSP_CategoryHelper.GetBit(category);
+		else
+			m_iBlockedMask &= ~TTT_RSP_CategoryHelper.GetBit(category);
+
+		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Only up to date on the server
+	float GetCooldown()
+	{
+		return m_fCooldown;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server only. A cooldown that is already running keeps its length.
+	void SetCooldown(float cooldown)
+	{
+		if (Replication.IsServer())
+			m_fCooldown = Math.Max(cooldown, 0);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Only up to date on the server
+	int GetCrateLimit()
+	{
+		return m_iCrateLimit;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server only. Crates issued before count towards the new limit.
+	void SetCrateLimit(int limit)
+	{
+		if (!Replication.IsServer() || m_iCrateLimit == limit)
+			return;
+
+		m_iCrateLimit = limit;
+		UpdateExhausted();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Is the category offered to this user at all?
 	bool IsOffered(TTT_RSP_ECategory category, IEntity user)
 	{
 		if (!m_bEnabled || category == TTT_RSP_ECategory.NONE)
 			return false;
 
-		if (m_aBlockedCategories && m_aBlockedCategories.Contains(category))
+		if (IsBlocked(category))
 			return false;
 
 		Faction faction = SCR_FactionManager.SGetFaction(user);
@@ -157,11 +233,26 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 		m_mIssued.Find(category, issued);
 		issued++;
 		m_mIssued.Set(category, issued);
+		UpdateExhausted();
+	}
 
-		if (m_iCrateLimit <= 0 || issued < m_iCrateLimit)
+	//------------------------------------------------------------------------------------------------
+	protected void UpdateExhausted()
+	{
+		int mask;
+		if (m_iCrateLimit > 0)
+		{
+			foreach (TTT_RSP_ECategory category, int issued : m_mIssued)
+			{
+				if (issued >= m_iCrateLimit)
+					mask |= TTT_RSP_CategoryHelper.GetBit(category);
+			}
+		}
+
+		if (mask == m_iExhaustedMask)
 			return;
 
-		m_iExhaustedMask |= TTT_RSP_CategoryHelper.GetBit(category);
+		m_iExhaustedMask = mask;
 		Replication.BumpMe();
 	}
 
@@ -204,6 +295,21 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 			return;
 
 		SCR_HintManagerComponent.ShowCustomHint("The crate could not be placed. Make sure there is free space around the resupply point.", "Resupply", 8);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void OnPostInit(IEntity owner)
+	{
+		super.OnPostInit(owner);
+
+		if (!m_aBlockedCategories)
+			return;
+
+		// Clients receive later changes after this
+		foreach (TTT_RSP_ECategory category : m_aBlockedCategories)
+		{
+			m_iBlockedMask |= TTT_RSP_CategoryHelper.GetBit(category);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -72,6 +72,46 @@ To turn another object into a resupply point, give it the same three components,
 4. Request each crate and compare its contents with the log. With one player, a crate holds eight times what that player carries.
 5. Repeat on a dedicated server with two clients, where both request at the same moment. Only one crate may appear.
 
+## 6. Game Master
+
+Do this after the test above works. Everything here was written by hand and has not been opened in Workbench yet.
+
+The mission's game mode needs `TTT_RSP_SupplyDatabaseComponent` with the crate settings from section 3. Without it, resupply points offer nothing and the log shows a warning. The test world has no Game Master, so use a mission that has one and add the component there.
+
+### Check the files
+
+| File | What to check |
+|---|---|
+| `Prefabs/ResupplyPoints/TTT_RSP_AttachedPoint.et` | The invisible helper. It has a box on the `Interaction` layer, eight actions and no model |
+| `PrefabsEditable/ResupplyPoints/E_TTT_RSP_ResupplyPoint.et` | The placeable resupply point. It has `SCR_EditableEntityComponent` and is flagged as placeable |
+| `Configs/Editor/ActionLists/Context/TempEdit.conf` | Shows our two actions **and** the game's own |
+| `Configs/Editor/AttributeLists/Edit.conf` | Shows our five settings **and** the game's own |
+| `Configs/Editor/PlaceableEntities/Objects/Structures_Military.conf` | Shows our prefab **and** the game's own |
+
+If a config shows only our entries, the game's entries are gone for every Game Master. Do not publish it. Create the file again with **Override in TTT Resupply** and add our entries there.
+
+### Test the right-click option first
+
+This is the part most likely to fail, because the actions sit on an invisible helper. Test on a dedicated server with a second client.
+
+1. As Game Master, right-click a crate and choose **Make resupply point**. The actions appear on the side closest to the click, at chest height at most.
+2. As a player, go to that side. The crate requests are offered and work.
+3. Repeat with a tent and a truck. On the truck, doors and cargo must still be usable.
+4. Drive the truck away. The requests move with it, also for the second client.
+5. Walk or fly far away as the second client and come back. The requests are still there.
+6. Choose **Remove resupply point**. The requests disappear for both.
+7. Delete one resupply point object and blow up another. The requests disappear as well.
+
+If the actions never appear, check the size of the box and the context radius on `TTT_RSP_AttachedPoint.et` first. Until that works, use the placeable point.
+
+### Test the rest
+
+1. Place **Resupply Point** from the asset browser, under military objects. Its name cannot be searched until it is in a string table.
+2. Open the properties of both kinds of points. Change each setting and check it as a player on the second client.
+3. Open the properties of an ordinary object. None of our settings are shown.
+
+Only objects the Game Master can select can become resupply points. Buildings that are part of the map cannot. Points made with a right-click are not stored in Game Master saves.
+
 ## Things to look at closely
 
 | Check | Why |
