@@ -1,6 +1,6 @@
 # Workshop text
 
-Copy the two blocks into the publish dialog. The text describes the mod as planned, so publish it only after the tests in [WORKBENCH_SETUP.md](../WORKBENCH_SETUP.md). Check these two claims in particular and remove them if they do not hold: turning vehicles into resupply points, and support for modded equipment.
+Copy the two blocks into the publish dialog. Keep the text in step with the [README](../../README.md). The text describes the mod as planned, so publish it only after the tests in [WORKBENCH_SETUP.md](../WORKBENCH_SETUP.md). Check these two claims in particular and remove them if they do not hold: turning vehicles into resupply points, and support for modded equipment.
 
 ## Summary
 
@@ -26,7 +26,7 @@ FEATURES
 
 HOW TO USE
 1. Load the mod. Game modes based on the standard game mode need no further setup.
-2. Place a resupply point in the mission, or create one as Game Master.
+2. Place a resupply point (Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.et) in the mission, or create one as Game Master.
 3. Players request a crate at the resupply point. It appears nearby.
 
 Without a resupply point, the mod only records supplies and does not affect the mission.

@@ -2,48 +2,37 @@
 
 # TTT Resupply
 
-Arma Reforger mod. Records what players carry at mission start and lets logistics request crates with one squad's worth of supplies from designated resupply points.
+Your squad is down to its last magazine? Call in a crate that was packed for exactly your loadout!
 
-**Status:** the scripts compile, and all prefabs, configs and the test world load in Workbench without errors. In the test world the supplies are recorded and an Equipment crate was requested and filled. The other crates, dedicated servers and the Game Master are not tested yet.
+TTT Resupply records the equipment players carry when they first spawn and uses it to fill resupply crates. Each crate holds supplies of one type for a squad of eight, based on the average loadout of the player's faction. No item lists need to be maintained, and modded equipment is included.
 
-## How it works
+> **Status:** the scripts compile, and all prefabs, configs and the test world load in Workbench without errors. In the test world the supplies are recorded and an Equipment crate was requested and filled. The other crates, dedicated servers and the Game Master are not tested yet.
 
-Load the mod, nothing else is needed. In every mission it records in the background what players carry at the start. Players notice nothing until the mission has a resupply point or the Game Master creates one. Then crates can be requested there.
+## Features
 
-The full design and build order: [docs/RESUPPLY_PLAN.md](docs/RESUPPLY_PLAN.md)
+- Automatic recording of carried supplies in the background
+- Separate crates for ammunition, grenades, launchers, explosives, medical supplies (A and B) and equipment
+- Resupply points can be placed in the Workbench or by the Game Master
+- The Game Master can turn existing objects and vehicles into resupply points during the mission
+- Optional stock limit per crate type, separate for each resupply point. Without a limit, supplies are unlimited
+- Adjustable faction, available crates and waiting time
+- English and German
 
-## Open it in Workbench
+## How to use
 
-1. Clone this repository.
-2. In the Arma Reforger Tools launcher, add both existing projects: `addon/addon.gproj` and `dev/addon.gproj`.
-3. Open **TTT Resupply Dev**. It loads the mod as well.
-4. Open the Script Editor and compile the scripts.
-5. Continue with [docs/WORKBENCH_SETUP.md](docs/WORKBENCH_SETUP.md).
+1. Load the mod. Game modes based on the standard game mode need no further setup.
+2. Place a resupply point (`Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.et`) in the mission, or create one as Game Master.
+3. Players request a crate at the resupply point. It appears nearby.
 
-Commit the `.meta` files Workbench creates. Move and rename resources inside Workbench, so references stay intact.
+Without a resupply point, the mod only records supplies and does not affect the mission.
 
-## Two projects
+## Notes
 
-| Project | Purpose |
-|---|---|
-| `addon` | The mod. This is the only project to publish. |
-| `dev` | Test world. Depends on the mod. **Never publish it.** |
+- Weapons and clothing are not included.
+- The mod has no dependencies other than the base game.
 
-Nothing in `addon` may reference anything in `dev`. Addons only needed for testing, such as ACE Medical, belong in the dependencies of `dev`.
+Created by the Tactical Training Team (TTT).
 
-When creating a prefab or config for the mod, check that it is saved in **TTT Resupply** and not in the dev project.
+## Contributing
 
-## Folders
-
-| Folder | Contents |
-|---|---|
-| `addon/Configs/TTT_Resupply` | Category overrides, medical A/B/C list |
-| `addon/Configs/Editor` | Game Master entries. These files extend game configs, so keep their names and IDs |
-| `addon/Language` | Translations (EN/DE) |
-| `addon/Prefabs/Crates` | Crate prefabs, one per category |
-| `addon/Prefabs/ResupplyPoints` | Ready-made resupply point and Game Master helper |
-| `addon/Prefabs/MP/Modes` | Adds the recorder to the game's base game mode. Keep the file name and ID |
-| `addon/PrefabsEditable` | Resupply point for the Game Master asset browser |
-| `addon/Scripts/Game/TTT_Resupply` | Scripts. Class prefix `TTT_RSP_` |
-| `dev/Worlds/TTT_RSP_Test` | Test world |
-| `docs` | Plan, Workbench setup and test guide |
+How to work on the mod is in [CONTRIBUTING.md](CONTRIBUTING.md).
