@@ -1,3 +1,5 @@
+<img src="docs/workshop/banner_1280x320.png" alt="TTT Resupply" width="100%">
+
 # TTT Resupply
 
 Arma Reforger mod. Records what players carry at mission start and lets logistics request crates with one squad's worth of supplies from designated resupply points.
