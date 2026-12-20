@@ -1,6 +1,6 @@
 # Workshop text
 
-Copy the two blocks into the publish dialog. Keep the text in step with the [README](../../README.md). The text describes the mod as planned, so publish it only after the tests in [WORKBENCH_SETUP.md](../WORKBENCH_SETUP.md). Check these two claims in particular and remove them if they do not hold: turning vehicles into resupply points, and support for modded equipment.
+Copy the two blocks into the publish dialog. Keep the text in step with the [README](../../README.md). Published as a test release on the [Workshop](https://reforger.armaplatform.com/workshop/6B35B5016ED8593B). Before each update, check the claims against the tests in [WORKBENCH_SETUP.md](../WORKBENCH_SETUP.md). Check these two claims in particular and remove them if they do not hold: turning vehicles into resupply points, and support for modded equipment.
 
 ## Summary
 
@@ -33,7 +33,7 @@ Without a resupply point, the mod only records supplies and does not affect the 
 
 NOTES
 - Weapons and clothing are not included.
-- The mod has no dependencies other than the base game.
+- Requires TTT_PortableResupplyBoxes. Its boxes are used for the crates.
 
 Created by the Tactical Training Team (TTT).
 ```

@@ -2,13 +2,15 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 1.0.1 - 2026-12-20
+
+Test release on the Workshop.
 
 ### Added
 
 - Records the supplies players carry when they first spawn, in every game mode based on the standard game mode. Late joiners are added, respawns are ignored
 - Sorts every item into one of eight categories: Ammunition, Grenades, Launchers, Explosives, Medical A, B and C, and Equipment
-- Crates with one squad's worth of a category, eight times the average loadout of the requester's side. The crates use the TTT equipment boxes
+- Crates with one squad's worth of a category, eight times the average loadout of the requester's side. The crates use the boxes of TTT_PortableResupplyBoxes, which is a dependency
 - Resupply point with one request action per category, for one faction or everyone, with blocked categories, a cooldown of 1 s and an optional stock per category
 - Game Master support: resupply points in the asset browser, turning objects into resupply points, restocking
 - The recorded supplies are written to the log once per faction

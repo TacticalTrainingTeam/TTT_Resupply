@@ -6,7 +6,7 @@ Your squad is down to its last magazine? Call in a crate that was packed for exa
 
 TTT Resupply records the equipment players carry when they first spawn and uses it to fill resupply crates. Each crate holds supplies of one type for a squad of eight, based on the average loadout of the player's faction. No item lists need to be maintained, and modded equipment is included.
 
-> **Status:** the scripts compile, and all prefabs, configs and the test world load in Workbench without errors. In the test world the supplies are recorded and an Equipment crate was requested and filled. The other crates, dedicated servers and the Game Master are not tested yet.
+> **Status: test release 1.0.1 on the [Workshop](https://reforger.armaplatform.com/workshop/6B35B5016ED8593B).** The scripts compile, and all prefabs, configs and the test world load in Workbench without errors. In the test world the supplies are recorded and an Equipment crate was requested and filled. The other crates, dedicated servers and the Game Master are not tested yet.
 
 ## Features
 
@@ -29,7 +29,7 @@ Without a resupply point, the mod only records supplies and does not affect the 
 ## Notes
 
 - Weapons and clothing are not included.
-- The mod has no dependencies other than the base game.
+- Requires [TTT_PortableResupplyBoxes](https://reforger.armaplatform.com/workshop/698888C84EC267CD). Its boxes are used for the crates.
 
 Created by the Tactical Training Team (TTT).
 

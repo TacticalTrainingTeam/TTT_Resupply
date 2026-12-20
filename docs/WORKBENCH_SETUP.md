@@ -10,17 +10,17 @@ Add `addon/addon.gproj` and `dev/addon.gproj` to the Arma Reforger Tools launche
 
 The crates are in `addon/Prefabs/Crates`. They were written by hand and have not been opened in Workbench yet.
 
-`TTT_RSP_Crate_Base.et` holds everything the crates share. It is based on the game's `EquipmentBoxWooden_01_Base.et`, not on the finished US and USSR boxes, because those probably have an arsenal. The variants only change the model and the name:
+`TTT_RSP_Crate_Base.et` holds everything the crates share. It is based on the game's `EquipmentBoxWooden_01_Base.et`, not on the finished US and USSR boxes, because those probably have an arsenal. The Equipment crate uses it directly. The other variants are based on the boxes of TTT_PortableResupplyBoxes, whose presets are removed before filling:
 
 | Crate | Box model |
 |---|---|
-| `TTT_RSP_Crate_Ammunition.et` | Ammunition |
-| `TTT_RSP_Crate_Grenades.et` | Weapon (the game has no grenade box) |
-| `TTT_RSP_Crate_Launchers.et` | Launcher |
-| `TTT_RSP_Crate_Explosives.et` | Explosives |
-| `TTT_RSP_Crate_Medical_A.et` | Medical |
-| `TTT_RSP_Crate_Medical_B.et` | Medical |
-| `TTT_RSP_Crate_Equipment.et` | Equipment |
+| `TTT_RSP_Crate_Ammunition.et` | `TTT_EquipmentBoxWooden_RifleAmmo.et` |
+| `TTT_RSP_Crate_Grenades.et` | `TTT_EquipmentBoxWooden_Explosives.et` |
+| `TTT_RSP_Crate_Launchers.et` | `TTT_EquipmentBoxWooden_Launcher.et` |
+| `TTT_RSP_Crate_Explosives.et` | `TTT_EquipmentBoxWooden_Explosives.et` |
+| `TTT_RSP_Crate_Medical_A.et` | `TTT_EquipmentBoxWooden_Medical.et` |
+| `TTT_RSP_Crate_Medical_B.et` | `TTT_EquipmentBoxWooden_Medical.et` |
+| `TTT_RSP_Crate_Equipment.et` | Base crate, equipment box of the game |
 
 There is no Medical C crate, because the category is empty for now.
 
