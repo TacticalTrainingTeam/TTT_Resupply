@@ -181,6 +181,9 @@ The summary and description for the workshop are in [workshop/DESCRIPTION.md](wo
 |---|---|
 | `addon/thumbnail.png` | Mod preview, 512 x 512 |
 | `docs/workshop/preview_16x9.png` | Wide preview, 1280 x 720, if the publish dialog asks for one |
+| `docs/workshop/workshop_1920x1080.png` | Full-size wide preview, 1920 x 1080, source of `preview_16x9.png` |
+| `docs/workshop/banner_1280x320.png` | Banner, 1280 x 320, for page headers such as the wiki or Discord |
+| `docs/workshop/social_1280x640.png` | Social preview, 1280 x 640, for link previews such as the GitHub repository |
 | `docs/workshop/ttt-logo.png` | Original logo without text, for textures such as mission images |
 
 The logo and colours come from the [TTT corporate design page](https://wiki.tacticalteam.de/de/TTT-PR/Corporate-Identity). It allows use in other media only after checking with the PR team, so do that before the first public release.
