@@ -36,3 +36,7 @@ Created by the Tactical Training Team (TTT).
 ## Contributing
 
 How to work on the mod is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). The TTT logo is not included in the license.

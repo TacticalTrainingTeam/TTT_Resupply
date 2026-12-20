@@ -44,3 +44,7 @@ When creating a prefab or config for the mod, check that it is saved in **TTT Re
 |---|---|
 | [docs/RESUPPLY_PLAN.md](docs/RESUPPLY_PLAN.md) | Design, default decisions, build order and test cases |
 | [docs/WORKBENCH_SETUP.md](docs/WORKBENCH_SETUP.md) | Setup and test steps in Workbench, publishing and images |
+
+## Pull requests
+
+Say what changed and why, and how you tested it: compiled in Workbench, played in the test world, tested on a dedicated server if it changes the network. Add a line to [CHANGELOG.md](CHANGELOG.md).
