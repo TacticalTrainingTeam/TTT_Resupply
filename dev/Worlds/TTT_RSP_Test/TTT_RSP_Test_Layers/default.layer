@@ -20,6 +20,11 @@ SCR_SpawnPoint SpawnPoint_USSR1 : "{4FEA25583D0975F7}Prefabs/MP/Spawning/SpawnPo
  coords 152.186 1 140.411
 }
 GenericEntity TTT_RSP_ResupplyPoint_US : "{D273AE8CD2492161}Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.et" {
+ components {
+  TTT_RSP_ResupplyPointComponent "{D81F62A369E5B8FB}" {
+   m_bOfferEmptyCrates 1
+  }
+ }
  coords 132.186 1 146.411
 }
 GenericEntity TTT_RSP_ResupplyPoint_USSR : "{D273AE8CD2492161}Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.et" {

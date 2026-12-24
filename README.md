@@ -16,6 +16,7 @@ TTT Resupply records the equipment players carry when they first spawn and uses 
 - The Game Master can turn existing objects and vehicles into resupply points during the mission
 - Optional stock limit per crate type, separate for each resupply point. Without a limit, supplies are unlimited
 - Adjustable faction, available crates and waiting time
+- Optional empty crates of every type, for example to pack by hand (not tested yet)
 - English and German
 
 ## How to use

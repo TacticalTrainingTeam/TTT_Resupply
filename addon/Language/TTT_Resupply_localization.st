@@ -105,6 +105,13 @@ StringTable {
    Author "TTT"
    LastChanged "TTT"
   }
+  CustomStringTableItem {
+   Id "TTT_RSP-UserAction_RequestEmptyCrate"
+   Target_en_us "Request empty crate: %1"
+   Target_de_de "Leere Kiste anfordern: %1"
+   Author "TTT"
+   LastChanged "TTT"
+  }
   CustomStringTableItem "{14B48E9368E90B35}" {
    Id "TTT_RSP-CannotPerform_NotAvailable"
    Target_en_us "Not available"

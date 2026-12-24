@@ -46,6 +46,7 @@ The mod runs in the background of every mission and needs no setup. Without a re
 | Reloadable launchers | Launchers, rounds only, not the tube | |
 | Medical crates | Three, by the training needed to use the contents: A everyone, B medic, C doctor | The unit's existing convention from Arma 3 |
 | Who can request | Everyone can request every crate. No role or training check | Logistics specialists request the crates, not the people who use the contents. A, B and C only tell the end user what is inside |
+| Empty crates | Off. When turned on at a point, an empty crate of every category that is not blocked is offered, also of categories the loadouts do not contain. Faction and cooldown apply, the stock does not | For crates packed by hand. They hold no supplies, so they do not use up the stock. Off by default, so existing missions do not get eight more actions |
 | Explosives | Mines, demolition charges, and their detonators and fuzes | A charge without its detonator is useless, so they share a crate |
 | Equipment | Inventory items not in the other seven: flashlights, GPS devices, radios (backpack radios too), binoculars, compasses, tools, spare attachments | The small gear a squad loses or breaks |
 | Never supplied | Weapons, reloadable launcher tubes, attachments mounted on a weapon, clothing, helmets, vests, normal backpacks | Not inventory items in this sense. Disposable launchers are the exception and stay in Launchers |
@@ -129,13 +130,15 @@ The ACE Medical mods on the TTT server are the main reason for steps 1 and 3: th
 
 ### 3. `TTT_RSP_ResupplyPointComponent`
 
-- Settings: enabled, faction, allowed categories, cooldown, stock per category (not set: unlimited), multiplier, spawn offset.
+- Settings: enabled, faction, allowed categories, cooldown, stock per category (not set: unlimited), multiplier, spawn offset, offer empty crates.
+- Empty crates: `IsEmptyCrateOffered`, `CanRequestEmptyCrate` and `RequestEmptyCrate` work like their full counterparts, but skip the database and the stock. `SpawnCrate` with an empty list still removes what the box prefab brings along.
 - Replicates enabled state, cooldown and remaining crates, so clients show the correct action text.
 - Finds a free spot beside the object for the crate. If there is none, the player gets a message.
 
 ### 4. `TTT_RSP_RequestCrateAction` (eight instances of one `ScriptedUserAction`)
 
 - Two attributes: the category, and the squad type (default "standard"). The action text uses its crate label, for example "Request crate: Class V – Grenades".
+- A third attribute, **Empty**, makes the instance request an empty crate ("Request empty crate: Class V – Grenades"). The prefabs carry eight such instances next to the eight normal ones. They are shown only if the point offers empty crates.
 - `CanBeShownScript`: the point is enabled and the category allowed. A medical crate is also hidden when the mission's database contains no items of that level itself, so C is hidden for now. The server replicates this, since the database exists only there.
 - `CanBePerformedScript`: faction, cooldown and stock, each with a readable reason. No check of role or training.
 - `CanBroadcastScript` returns false. `PerformAction` creates the crate only on the server.

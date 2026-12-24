@@ -60,7 +60,17 @@ The prefab is `addon/Prefabs/ResupplyPoints/TTT_RSP_ResupplyPoint.et`, a stack o
 4. Check that the context sits where players look at the boxes. Adjust its offset and radius if the actions are hard to reach.
 5. In the test world, check that both points stand on the ground and have free space around them.
 
-Settings on `TTT_RSP_ResupplyPointComponent`: faction, blocked categories, cooldown (1 s), stock and the distance in which crates appear (10 m).
+Settings on `TTT_RSP_ResupplyPointComponent`: faction, blocked categories, cooldown (1 s), stock, the distance in which crates appear (10 m) and **Offer Empty Crates** (off).
+
+### Empty crates
+
+The actions manager also lists eight `TTT_RSP_RequestCrateAction` entries with **Empty** set, one per category. They are only shown when **Offer Empty Crates** is on. Then every category that is not blocked is offered empty, also one that no loadout contains. Empty crates use the cooldown, but not the stock.
+
+1. Turn on **Offer Empty Crates** on the point in the test world and play.
+2. The point offers "Request empty crate" for all eight categories.
+3. Request each one. The crate appears and is empty, also the boxes of TTT_PortableResupplyBoxes that come with contents.
+4. Set a stock of 1 for Ammunition and request it once. The full crate is then refused, the empty one is still offered.
+5. Block a category. Its empty crate is no longer offered.
 
 ### Limited stock
 
@@ -94,7 +104,7 @@ The test world has no Game Master, so use a Game Master mission. It needs no pre
 
 | File | What to check |
 |---|---|
-| `Prefabs/ResupplyPoints/TTT_RSP_AttachedPoint.et` | The invisible helper. It has a box on the `Interaction` layer, eight actions and no model |
+| `Prefabs/ResupplyPoints/TTT_RSP_AttachedPoint.et` | The invisible helper. It has a box on the `Interaction` layer, sixteen actions (eight of them for empty crates) and no model |
 | `PrefabsEditable/ResupplyPoints/E_TTT_RSP_ResupplyPoint.et` | The placeable resupply point. It has `SCR_EditableEntityComponent` and is flagged as placeable |
 | `Configs/Editor/ActionLists/Context/TempEdit.conf` | Shows our two actions **and** the game's own |
 | `Configs/Editor/AttributeLists/Edit.conf` | Shows our twelve settings **and** the game's own |
