@@ -28,6 +28,9 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	[Attribute("10", desc: "Crates appear within this distance in meters.", params: "2 50", category: "TTT Resupply")]
 	protected float m_fSpawnRadius;
 
+	[Attribute("0", desc: "Players can also request empty crates, of every category that is not blocked, whatever the loadouts contain. They use the cooldown, but not the stock.", category: "TTT Resupply"), RplProp()]
+	protected bool m_bOfferEmptyCrates;
+
 	//! Categories that are not offered. Starts with m_aBlockedCategories, the Game Master can change it.
 	[RplProp()]
 	protected int m_iBlockedMask;
@@ -204,8 +207,44 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	bool IsOfferingEmptyCrates()
+	{
+		return m_bOfferEmptyCrates;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server only
+	void SetOfferingEmptyCrates(bool offer)
+	{
+		if (!Replication.IsServer() || m_bOfferEmptyCrates == offer)
+			return;
+
+		m_bOfferEmptyCrates = offer;
+		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Is the category offered to this user at all?
 	bool IsOffered(TTT_RSP_ECategory category, IEntity user)
+	{
+		if (!IsOpenTo(category, user))
+			return false;
+
+		Faction faction = SCR_FactionManager.SGetFaction(user);
+		TTT_RSP_SupplyDatabaseComponent database = TTT_RSP_SupplyDatabaseComponent.GetInstance();
+		return database && database.HasSupply(faction.GetFactionKey(), category);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Is an empty crate of the category offered to this user? Does not depend on the recorded loadouts.
+	bool IsEmptyCrateOffered(TTT_RSP_ECategory category, IEntity user)
+	{
+		return m_bOfferEmptyCrates && IsOpenTo(category, user);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Enabled, category not blocked, and the user's faction may use the point
+	protected bool IsOpenTo(TTT_RSP_ECategory category, IEntity user)
 	{
 		if (!m_bEnabled || category == TTT_RSP_ECategory.NONE)
 			return false;
@@ -217,11 +256,7 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 		if (!faction)
 			return false;
 
-		if (!m_sFactionKey.IsEmpty() && faction.GetFactionKey() != m_sFactionKey)
-			return false;
-
-		TTT_RSP_SupplyDatabaseComponent database = TTT_RSP_SupplyDatabaseComponent.GetInstance();
-		return database && database.HasSupply(faction.GetFactionKey(), category);
+		return m_sFactionKey.IsEmpty() || faction.GetFactionKey() == m_sFactionKey;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -251,14 +286,37 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Like CanRequest, for an empty crate. The stock is not checked, because an empty crate does not use it.
+	//! \param[out] reason Shown to the player if the request is not possible right now
+	bool CanRequestEmptyCrate(TTT_RSP_ECategory category, IEntity user, out string reason)
+	{
+		if (!IsEmptyCrateOffered(category, user))
+		{
+			reason = "#TTT_RSP-CannotPerform_NotAvailable";
+			return false;
+		}
+
+		if (m_bCoolingDown)
+		{
+			reason = "#TTT_RSP-CannotPerform_Preparing";
+			return false;
+		}
+
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The client may still show the point at a place it has left
+	protected bool IsNear(notnull IEntity user)
+	{
+		return vector.Distance(user.GetOrigin(), GetOwner().GetOrigin()) <= MAX_USER_DISTANCE;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Creates the crate. Server only. Checks everything again, because clients may be out of date.
 	void RequestCrate(TTT_RSP_ECategory category, IEntity user)
 	{
-		if (!Replication.IsServer() || !user)
-			return;
-
-		// The client may still show the point at a place it has left
-		if (vector.Distance(user.GetOrigin(), GetOwner().GetOrigin()) > MAX_USER_DISTANCE)
+		if (!Replication.IsServer() || !user || !IsNear(user))
 			return;
 
 		string reason;
@@ -289,6 +347,36 @@ class TTT_RSP_ResupplyPointComponent : ScriptComponent
 		}
 
 		TakeFromStock(category);
+		StartCooldown();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Creates an empty crate of the category. Server only. Checks everything again, because clients may be out of date.
+	void RequestEmptyCrate(TTT_RSP_ECategory category, IEntity user)
+	{
+		if (!Replication.IsServer() || !user || !IsNear(user))
+			return;
+
+		string reason;
+		if (!CanRequestEmptyCrate(category, user, reason))
+			return;
+
+		TTT_RSP_SupplyDatabaseComponent database = TTT_RSP_SupplyDatabaseComponent.GetInstance();
+		if (!database)
+		{
+			Print("[TTT Resupply] No TTT_RSP_SupplyDatabaseComponent on the game mode, so no crate prefab is known", LogLevel.ERROR);
+			return;
+		}
+
+		// SpawnCrate only removes what the box prefab brings along when the list is empty
+		array<ResourceName> items = {};
+		if (!TTT_RSP_CrateComponent.SpawnCrate(database.GetCratePrefab(category), GetOwner().GetOrigin(), m_fSpawnRadius, items))
+		{
+			Print(string.Format("[TTT Resupply] No crate created at %1", GetOwner().GetOrigin()), LogLevel.WARNING);
+			NotifyFailed(user);
+			return;
+		}
+
 		StartCooldown();
 	}
 

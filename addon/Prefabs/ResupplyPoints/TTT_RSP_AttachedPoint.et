@@ -113,6 +113,102 @@ GenericEntity {
      "Sort Priority" 8
      m_eCategory EQUIPMENT
     }
+    TTT_RSP_RequestCrateAction {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo {
+      Name "#TTT_RSP-Category_Ammunition"
+     }
+     Duration 5
+     "Sort Priority" 9
+     m_eCategory AMMUNITION
+     m_bEmpty 1
+    }
+    TTT_RSP_RequestCrateAction {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo {
+      Name "#TTT_RSP-Category_Grenades"
+     }
+     Duration 5
+     "Sort Priority" 10
+     m_eCategory GRENADES
+     m_bEmpty 1
+    }
+    TTT_RSP_RequestCrateAction {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo {
+      Name "#TTT_RSP-Category_Launchers"
+     }
+     Duration 5
+     "Sort Priority" 11
+     m_eCategory LAUNCHERS
+     m_bEmpty 1
+    }
+    TTT_RSP_RequestCrateAction {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo {
+      Name "#TTT_RSP-Category_Explosives"
+     }
+     Duration 5
+     "Sort Priority" 12
+     m_eCategory EXPLOSIVES
+     m_bEmpty 1
+    }
+    TTT_RSP_RequestCrateAction {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo {
+      Name "#TTT_RSP-Category_MedicalA"
+     }
+     Duration 5
+     "Sort Priority" 13
+     m_eCategory MEDICAL_A
+     m_bEmpty 1
+    }
+    TTT_RSP_RequestCrateAction {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo {
+      Name "#TTT_RSP-Category_MedicalB"
+     }
+     Duration 5
+     "Sort Priority" 14
+     m_eCategory MEDICAL_B
+     m_bEmpty 1
+    }
+    TTT_RSP_RequestCrateAction {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo {
+      Name "#TTT_RSP-Category_MedicalC"
+     }
+     Duration 5
+     "Sort Priority" 15
+     m_eCategory MEDICAL_C
+     m_bEmpty 1
+    }
+    TTT_RSP_RequestCrateAction {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo {
+      Name "#TTT_RSP-Category_Equipment"
+     }
+     Duration 5
+     "Sort Priority" 16
+     m_eCategory EQUIPMENT
+     m_bEmpty 1
+    }
    }
   }
   RplComponent "{EEE4E29F839DF73B}" {
