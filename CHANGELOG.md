@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Empty crates: a resupply point can also offer an empty crate of every category, whatever the loadouts contain. Turned on with the new setting **Offer Empty Crates** on the point, off by default. Empty crates use the cooldown, but not the stock
 
+### Changed
+
+- TTT_PortableResupplyBoxes is no longer needed. The crates use the game's wooden boxes directly, with the same size, capacity and actions as before
+
 ## 1.0.1 - 2026-12-20
 
 Test release on the Workshop.

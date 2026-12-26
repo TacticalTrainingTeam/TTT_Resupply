@@ -4,7 +4,7 @@ Arma Reforger mod: records what players carry at their first spawn and fills res
 
 - **Prefix**: `TTT_RSP_`
 - **Projects**: `addon` is the mod and the only one to publish, `dev` is the test project and is never published
-- **Hard dependencies**: the base game and TTT_PortableResupplyBoxes (`698888C84EC267CD`)
+- **Hard dependencies**: only the base game. TTT_PortableResupplyBoxes (`698888C84EC267CD`) was one until its box values were moved into our crate prefabs
 - **Docs**: `docs/RESUPPLY_PLAN.md` (design, decisions, test cases), `docs/WORKBENCH_SETUP.md` (setup, tests, publishing)
 
 ## Guiding principles

@@ -1,17 +1,34 @@
-GenericEntity : "{3CD87BF632D09604}Prefabs/Props/Military/AmmoBoxes/TTT_EquipmentBoxWooden_Explosives.et" {
+GenericEntity : "{20EBF67CC7D67525}Prefabs/Crates/TTT_RSP_Crate_Base.et" {
  ID "F0DBA538AC2A0552"
  components {
+  MeshObject "{5872F0EB7FA40561}" {
+   Object "{26602B855125635D}Assets/Props/Military/AmmoBox/EquipmentBoxWooden_01/EquipmentBoxWooden_Explosives_01.xob"
+  }
+  RigidBody "{5872F0EB7DFB5A9D}" {
+   ResponseIndex "TinyDestructible"
+  }
   SCR_UniversalInventoryStorageComponent "{5476A2F100DF4EFF}" {
    Attributes SCR_ItemAttributeCollection "{5476CDB2EAD8225E}" {
     ItemDisplayName SCR_InventoryUIInfo "{54F48AF1F3C103C1}" {
      Name "#TTT_RSP-Category_Grenades"
     }
-    m_bRefundable 0
+    ItemPhysAttributes ItemPhysicalAttributes "{69888B2F6DB89624}" {
+     Weight 1
+     SizeSetupStrategy Manual
+     ItemVolume 1000
+    }
+    CustomAttributes {
+     PreviewRenderAttributes "{69888B2F1EB2CC71}" {
+      CameraDistanceToItem 2
+      FOV 30
+     }
+    }
+    m_Size SLOT_2x2
+    m_SlotType SLOT_BACKPACK
+    m_bDraggable 1
    }
-  }
-  ScriptedInventoryStorageManagerComponent "{A5B5DD6E7BA338DF}" {
-  }
-  TTT_RSP_CrateComponent "{A7EA297061414373}" {
+   MaxCumulativeVolume 80000
+   m_fMaxWeight 80
   }
  }
 }
