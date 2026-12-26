@@ -10,17 +10,17 @@ Add `addon/addon.gproj` and `dev/addon.gproj` to the Arma Reforger Tools launche
 
 The crates are in `addon/Prefabs/Crates`. They were written by hand and have not been opened in Workbench yet.
 
-`TTT_RSP_Crate_Base.et` holds everything the crates share. It is based on the game's `EquipmentBoxWooden_01_Base.et`, not on the finished US and USSR boxes, because those probably have an arsenal. The Equipment crate uses it directly. The other variants are based on the boxes of TTT_PortableResupplyBoxes, whose presets are removed before filling:
+`TTT_RSP_Crate_Base.et` holds everything the crates share. It is based on the game's `EquipmentBoxWooden_01_Base.et`, not on the finished US and USSR boxes, because those probably have an arsenal. All variants inherit from it and set their own mesh of the game's wooden box. The variants other than Equipment are smaller, with the values the boxes of TTT_PortableResupplyBoxes had when that mod was still a dependency: 80 kg, volume 80 000, 2x2, and they can be dragged in the inventory. Launchers and Medical can also be picked up and attached. Whatever a box prefab brings along is still removed before filling.
 
-| Crate | Box model |
+| Crate | Mesh |
 |---|---|
-| `TTT_RSP_Crate_Ammunition.et` | `TTT_EquipmentBoxWooden_RifleAmmo.et` |
-| `TTT_RSP_Crate_Grenades.et` | `TTT_EquipmentBoxWooden_Explosives.et` |
-| `TTT_RSP_Crate_Launchers.et` | `TTT_EquipmentBoxWooden_Launcher.et` |
-| `TTT_RSP_Crate_Explosives.et` | `TTT_EquipmentBoxWooden_Explosives.et` |
-| `TTT_RSP_Crate_Medical_A.et` | `TTT_EquipmentBoxWooden_Medical.et` |
-| `TTT_RSP_Crate_Medical_B.et` | `TTT_EquipmentBoxWooden_Medical.et` |
-| `TTT_RSP_Crate_Equipment.et` | Base crate, equipment box of the game |
+| `TTT_RSP_Crate_Ammunition.et` | `EquipmentBoxWooden_Ammunition_01.xob` |
+| `TTT_RSP_Crate_Grenades.et` | `EquipmentBoxWooden_Explosives_01.xob` |
+| `TTT_RSP_Crate_Launchers.et` | `EquipmentBoxWooden_Launcher_01.xob` |
+| `TTT_RSP_Crate_Explosives.et` | `EquipmentBoxWooden_Explosives_01.xob` |
+| `TTT_RSP_Crate_Medical_A.et` | `EquipmentBoxWooden_Medical_01.xob` |
+| `TTT_RSP_Crate_Medical_B.et` | `EquipmentBoxWooden_Medical_01.xob` |
+| `TTT_RSP_Crate_Equipment.et` | `EquipmentBoxWooden_Equipment_01.xob`, base crate values |
 
 There is no Medical C crate, because the category is empty for now.
 
@@ -68,7 +68,7 @@ The actions manager also lists eight `TTT_RSP_RequestCrateAction` entries with *
 
 1. Turn on **Offer Empty Crates** on the point in the test world and play.
 2. The point offers "Request empty crate" for all eight categories.
-3. Request each one. The crate appears and is empty, also the boxes of TTT_PortableResupplyBoxes that come with contents.
+3. Request each one. The crate appears and is empty.
 4. Set a stock of 1 for Ammunition and request it once. The full crate is then refused, the empty one is still offered.
 5. Block a category. Its empty crate is no longer offered.
 

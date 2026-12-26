@@ -33,7 +33,7 @@ Without a resupply point, the mod only records supplies and does not affect the 
 
 NOTES
 - Weapons and clothing are not included.
-- Requires TTT_PortableResupplyBoxes. Its boxes are used for the crates.
+- No other mods are needed.
 
 Created by the Tactical Training Team (TTT).
 ```
