@@ -13,7 +13,7 @@ This mod is a separate addon from the lobby and prefab system. It must work with
 |---|---|
 | 0 Helper test | Helper written, needs the test in Workbench |
 | 1 Database and classifier | Works in the test world with US and USSR loadouts |
-| 2 Crates | Prefabs load. Equipment crate tested, the others not yet |
+| 2 Crates | Prefabs load. Equipment crate tested, the others not yet. Carrying and dragging passed scripted tests, also on a local dedicated server with one client |
 | 3 Resupply point and actions | Prefab loads and offers crates in the test world. Not tested on a dedicated server |
 | 4 Game Master | Compiles, prefabs and configs load. Not tested in a Game Master mission. The right-click option depends on milestone 0 |
 | 5 Fit and finish | Translations (EN/DE) written, not tested. The rest is not started |
@@ -49,6 +49,7 @@ The mod runs in the background of every mission and needs no setup. Without a re
 | Empty crates | Off. When turned on at a point, an empty crate of every category that is not blocked is offered, also of categories the loadouts do not contain. Faction and cooldown apply, the stock does not | For crates packed by hand. They hold no supplies, so they do not use up the stock. Off by default, so existing missions do not get eight more actions |
 | Explosives | Mines, demolition charges, and their detonators and fuzes | A charge without its detonator is useless, so they share a crate |
 | Equipment | Inventory items not in the other seven: flashlights, GPS devices, radios (backpack radios too), binoculars, compasses, tools, spare attachments | The small gear a squad loses or breaks |
+| Moving crates | Carry up to 40 kg including contents, drag without a limit. Built on ACE Core Dev, a hard dependency | ACE already attaches the object, limits the movement and lets go on death or disconnect. A full crate should not be carried like an empty one |
 | Never supplied | Weapons, reloadable launcher tubes, attachments mounted on a weapon, clothing, helmets, vests, normal backpacks | Not inventory items in this sense. Disposable launchers are the exception and stay in Launchers |
 
 ## Crate labels
@@ -153,6 +154,21 @@ The ACE Medical mods on the TTT server are the main reason for steps 1 and 3: th
 - Backpack radios must arrive empty. If the prefab comes with contents, remove them after spawning.
 - Optional cleanup: delete empty crates after some minutes.
 
+**Carrying and dragging:** `TTT_RSP_CarriableCrateComponent` on the base crate extends `ACE_CarriableEntityComponent` of ACE Core Dev. ACE attaches the crate to the player, slows the player down, puts the weapon away and releases the crate on Ctrl+X, death or disconnect. ACE knows one attachment point and one set of movement limits, so the component switches them when it starts.
+
+| Setting | Carry | Drag |
+|---|---|---|
+| Attachment point | **Attachment Point**, in front of the chest | **Drag Point**, on the ground 1 m ahead |
+| Weight limit, 0 means none | **Max Carry Weight**, 40 kg | **Max Drag Weight**, 0 |
+| Movement | Half speed, no jumping | Half speed, crouched and only backwards |
+
+- `TTT_RSP_CarryCrateAction` has three instances on the base crate: carry, drag and put down. Only the server runs them. It checks weight, distance and state again.
+- The server sends the weight to the clients every 2 s if it changed. A client does not know the contents of a crate nobody has opened, so its menu would offer crates that are too heavy.
+- A crate cannot be moved until it is filled, because further crates of the same request appear around it.
+- While it is moved, the crate has no collision and cannot be opened. Characters move on their own machine, so a solid crate would push them.
+- When put down, the crate is set on the ground. If a wall is in between, it stays on the player's side.
+- The game does not offer actions of entities attached to the player. `SCR_InteractionHandlerComponent` is modded to hand over the crate while the player looks at it. When looking elsewhere, doors and other objects work as usual.
+
 ### 6. Designating a point
 
 **Workbench:** a ready-made `TTT_RSP_ResupplyPoint` prefab. For an existing object, add `TTT_RSP_ResupplyPointComponent` and the eight actions to it.
@@ -161,7 +177,7 @@ The ACE Medical mods on the TTT server are the main reason for steps 1 and 3: th
 - The ready-made resupply point can be placed from the asset browser.
 - Right-click on an object: "Make resupply point" / "Remove resupply point", based on `SCR_SelectedEntitiesContextAction`.
 - Right-click on a resupply point with a limited category: "Restock resupply point" fills every limited category up to its set number.
-- Faction, categories and stock are edited in the object's properties, based on `SCR_BaseEditorAttribute`.
+- Faction, categories, empty crates and stock are edited in the object's properties, based on `SCR_BaseEditorAttribute`.
 
 **Main technical limitation:** the published script API has calls to read an object's actions, but none to add one while the mission runs. So the right-click option cannot put the action on the object itself. It spawns a small invisible helper that carries the actions and follows the object. Milestone 0 tests this.
 
@@ -209,6 +225,9 @@ If milestone 0 fails, the fallback for the Game Master is the placeable resupply
 - Same weapon with two magazine types: both are supplied in the proportions carried.
 - Object destroyed or deleted: the helper goes too.
 - Many crates requested in a row: check server performance.
+- A crate is carried and dragged, then put down by menu, Ctrl+X, death, disconnect and deletion. It ends up in the same place for all players, and the player can carry again.
+- A crate over 40 kg can be dragged but not carried, also for a client who never opened it.
+- A player joins while a crate is being carried: they see it in the carrier's hands.
 
 ## Still to verify
 
@@ -217,4 +236,6 @@ If milestone 0 fails, the fallback for the Game Master is the placeable resupply
 - How vanilla and ACE catalogs label magazines, rockets, medical items, explosives and detonators. The table in part 2 is derived from the enum names.
 - Whether `GetItems()` returns items in equipment slots. If not, read them through `SCR_GadgetManagerComponent`.
 - ACE items: the source lists them as `HEAL` with their own consumable types, and each has a built-in rule. Confirm in the database log.
+- Carrying with real players: position of the crate in the hands, slopes, stairs and interiors, disconnecting while carrying, and two players taking the same crate at the same moment.
+- ACE Core Dev together with the stable ACE Core. Both contain the same classes, so a server should load only one of them.
 - Every **[HOOK]**, against the prefab system and lobby.

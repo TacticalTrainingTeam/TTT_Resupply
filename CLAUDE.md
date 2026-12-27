@@ -4,7 +4,7 @@ Arma Reforger mod: records what players carry at their first spawn and fills res
 
 - **Prefix**: `TTT_RSP_`
 - **Projects**: `addon` is the mod and the only one to publish, `dev` is the test project and is never published
-- **Hard dependencies**: only the base game. TTT_PortableResupplyBoxes (`698888C84EC267CD`) was one until its box values were moved into our crate prefabs
+- **Hard dependencies**: the base game and ACE Core Dev (`65AD7D0D9941A380`), whose `ACE_CarriableEntityComponent` is the base for carrying crates. ACE is GPL: build on its classes, never copy its code into this repo. TTT_PortableResupplyBoxes (`698888C84EC267CD`) was one until its box values were moved into our crate prefabs
 - **Docs**: `docs/RESUPPLY_PLAN.md` (design, decisions, test cases), `docs/WORKBENCH_SETUP.md` (setup, tests, publishing)
 
 ## Guiding principles
@@ -33,7 +33,7 @@ If a task is ambiguous or seems to need a large change, propose the approach and
 
 ## The game as the baseline
 
-There is no CBA or ACE to lean on by default; the vanilla systems fill that role.
+The vanilla systems come first. ACE Core Dev is a dependency for carrying crates only; ask before using it for anything else.
 
 | Need | Use |
 |---|---|
@@ -94,7 +94,7 @@ Known traps:
 
 ## Workbench
 
-- **Start it with the addon folders.** With only `-gproj`, local dependencies are not found ("dependency can't be added") and the scripts don't load. Open the dev project (`dev/addon.gproj`) and pass `-addonsDir` with this repo's `addon` folder, the game's `addons` folder and the Workshop download folder, separated by commas.
+- **Start it with the addon folders.** With only `-gproj`, local dependencies are not found ("dependency can't be added") and the scripts don't load. Open the dev project (`dev/addon.gproj`) and pass `-addonsDir` with this repo's `addon` folder, the game's `addons` folder and the Workshop download folder (which must contain ACE Core Dev), separated by commas.
 - Dependencies are only read at start: restart Workbench after changing an `addon.gproj`.
 - Errors are in `Documents/My Games/ArmaReforgerWorkbench/logs/<newest>/console.log`. Look for `SCRIPT    (E)` and `Can't compile`, and compare with a run before your change: vanilla and other mods log errors too.
 - Before you trust a test after a script change, check that the log shows a recompile. If a reload did nothing, restart Workbench.

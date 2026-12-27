@@ -4,7 +4,7 @@ The scripts are written but have never been compiled. Do these steps in order, a
 
 ## 1. Compile
 
-Add `addon/addon.gproj` and `dev/addon.gproj` to the Arma Reforger Tools launcher and open **TTT Resupply Dev**. Compile in the Script Editor and fix all errors before opening the test world. Otherwise Workbench may not know the mod's components, and saving the world could remove them.
+The mod depends on ACE Core Dev (`65AD7D0D9941A380`). Download it from the Workshop first, otherwise the scripts do not compile. `dev/addon.gproj` to the Arma Reforger Tools launcher and open **TTT Resupply Dev**. Compile in the Script Editor and fix all errors before opening the test world. Otherwise Workbench may not know the mod's components, and saving the world could remove them.
 
 ## 2. Check the crate prefabs
 
@@ -30,7 +30,20 @@ There is no Medical C crate, because the category is empty for now.
 4. Check that `TTT_RSP_CrateComponent` is there, and that there is no `SCR_ArsenalComponent`. An arsenal would hand out unlimited items.
 5. Check that the storage has no default contents under **Multi Slots**.
 6. Open each variant and check its model and name.
+7. Check that the base crate and every variant have one `TTT_RSP_CarriableCrateComponent`, one `Hierarchy` and three `TTT_RSP_CarryCrateAction` entries.
 
+### Carrying and dragging
+
+The settings are on `TTT_RSP_CarriableCrateComponent` of the base crate and apply to all variants: attachment point for each mode, weight limits (carry 40 kg, drag 0, which means no limit) and the movement limits of ACE.
+
+1. Request a crate. While it is being filled, **Carry crate** and **Drag crate** are greyed out with "Crate is being packed".
+2. Carry it. The crate is in front of the chest and does not cover the view. Walking is slow, jumping is not possible, the weapon is put away.
+3. Look down at the crate and choose **Put down crate**. It stands on the ground. Repeat with Ctrl+X. Look straight ahead while carrying: doors can still be used.
+4. Drag it. The player crouches and can only go backwards.
+5. Fill a crate over 40 kg. It can only be dragged. The Equipment crate has no practical limit of its own, so use that one.
+6. Put a crate down close to a wall, on a slope, on stairs and inside a building. It must not end up behind the wall or in the air.
+7. Launchers and Medical crates also offer the game's own pick up action, which puts them into the inventory.
+8. On a dedicated server with two clients: one carries, the other watches, also after joining late. Both see the crate in the same place after it was put down. Kill or disconnect the carrier. Both try to take the same crate at the same moment.
 ### Limits
 
 The limits are on the storage component of the base crate and apply to all variants:
@@ -64,7 +77,7 @@ Settings on `TTT_RSP_ResupplyPointComponent`: faction, blocked categories, coold
 
 ### Empty crates
 
-The actions manager also lists eight `TTT_RSP_RequestCrateAction` entries with **Empty** set, one per category. They are only shown when **Offer Empty Crates** is on. Then every category that is not blocked is offered empty, also one that no loadout contains. Empty crates use the cooldown, but not the stock.
+The actions manager also lists eight `TTT_RSP_RequestCrateAction` entries with **Empty** set, one per category. They are only shown when **Offer Empty Crates** is on. For points made by the Game Master it is the checkbox **Resupply: Empty crates** in the properties, also off at first. Then every category that is not blocked is offered empty, also one that no loadout contains. Empty crates use the cooldown, but not the stock.
 
 1. Turn on **Offer Empty Crates** on the point in the test world and play.
 2. The point offers "Request empty crate" for all eight categories.
@@ -107,7 +120,7 @@ The test world has no Game Master, so use a Game Master mission. It needs no pre
 | `Prefabs/ResupplyPoints/TTT_RSP_AttachedPoint.et` | The invisible helper. It has a box on the `Interaction` layer, sixteen actions (eight of them for empty crates) and no model |
 | `PrefabsEditable/ResupplyPoints/E_TTT_RSP_ResupplyPoint.et` | The placeable resupply point. It has `SCR_EditableEntityComponent` and is flagged as placeable |
 | `Configs/Editor/ActionLists/Context/TempEdit.conf` | Shows our two actions **and** the game's own |
-| `Configs/Editor/AttributeLists/Edit.conf` | Shows our twelve settings **and** the game's own |
+| `Configs/Editor/AttributeLists/Edit.conf` | Shows our thirteen settings **and** the game's own |
 | `Configs/Editor/PlaceableEntities/Objects/Structures_Military.conf` | Shows our prefab **and** the game's own |
 
 If a config shows only our entries, the game's entries are gone for every Game Master. Do not publish it. Create the file again with **Override in TTT Resupply** and add our entries there.
@@ -141,7 +154,7 @@ Log messages are always English.
 ### Test the rest
 
 1. Place **Resupply Point** from the asset browser, under military objects.
-2. Open the properties of both kinds of points. Change each setting and check it as a player on the second client.
+2. Open the properties of both kinds of points. Change each setting and check it as a player on the second client. With **Resupply: Empty crates** ticked, the empty crates are offered as well. The log shows no `Virtual Machine Exception`.
 3. Set Ammunition to 2 and leave the rest at 0, which means unlimited. The request shows "(2 left)" and is refused after two crates. Medical crates are still available.
 4. Right-click the point and choose **Restock resupply point**. The request shows "(2 left)" again. The option is hidden for points without a limit.
 5. Make a second point and check that its stock is separate.

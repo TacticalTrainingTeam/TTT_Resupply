@@ -92,6 +92,11 @@ class TTT_RSP_CrateComponent : ScriptComponent
 	protected int m_iLateFailures;
 	protected bool m_bPresetChecked;
 	protected bool m_bFinished;
+
+	//! Known to clients, so the menu can explain why the crate cannot be carried yet
+	[RplProp()]
+	protected bool m_bFilling;
+
 	protected ref array<ref TTT_RSP_CrateItemCallback> m_aCallbacks = {};
 
 	//------------------------------------------------------------------------------------------------
@@ -173,7 +178,23 @@ class TTT_RSP_CrateComponent : ScriptComponent
 	{
 		m_aPending.Copy(items);
 		m_iCrateNumber = crateNumber;
+		SetFilling(true);
 		GetGame().GetCallqueue().CallLater(FillStep, START_DELAY, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Server only
+	protected void SetFilling(bool filling)
+	{
+		m_bFilling = filling;
+		Replication.BumpMe();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return True until all items are in. Further crates appear around this one, so it should stay in place until then.
+	bool IsFilling()
+	{
+		return m_bFilling;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -185,6 +206,7 @@ class TTT_RSP_CrateComponent : ScriptComponent
 		if (!m_Inventory)
 		{
 			Print("[TTT Resupply] Crate has no inventory manager and stays empty", LogLevel.ERROR);
+			SetFilling(false);
 			return;
 		}
 
@@ -292,6 +314,7 @@ class TTT_RSP_CrateComponent : ScriptComponent
 	protected void FinishFilling()
 	{
 		m_bFinished = true;
+		SetFilling(false);
 
 		if (m_aLeftover.IsEmpty())
 			return;

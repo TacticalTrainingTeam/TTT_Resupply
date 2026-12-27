@@ -23,6 +23,29 @@ class TTT_RSP_EnabledEditorAttribute : SCR_BaseEditorAttribute
 	}
 }
 
+//! Checkbox: also offer empty crates
+[BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
+class TTT_RSP_EmptyCratesEditorAttribute : SCR_BaseEditorAttribute
+{
+	//------------------------------------------------------------------------------------------------
+	override SCR_BaseEditorAttributeVar ReadVariable(Managed item, SCR_AttributesManagerEditorComponent manager)
+	{
+		TTT_RSP_ResupplyPointComponent point = TTT_RSP_AttachedPointComponent.FindPoint(item);
+		if (!point)
+			return null;
+
+		return SCR_BaseEditorAttributeVar.CreateBool(point.IsOfferingEmptyCrates());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override void WriteVariable(Managed item, SCR_BaseEditorAttributeVar var, SCR_AttributesManagerEditorComponent manager, int playerID)
+	{
+		TTT_RSP_ResupplyPointComponent point = TTT_RSP_AttachedPointComponent.FindPoint(item);
+		if (var && point)
+			point.SetOfferingEmptyCrates(var.GetBool());
+	}
+}
+
 //! Dropdown: everyone, or one faction
 [BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
 class TTT_RSP_FactionEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
@@ -78,9 +101,13 @@ class TTT_RSP_FactionEditorAttribute : SCR_BaseFloatValueHolderEditorAttribute
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Keeps the array: SCR_BaseEditorAttributeFloatStringValues of the open window only has a weak reference to it
 	protected void FillValues()
 	{
-		m_aValues = {};
+		if (!m_aValues)
+			m_aValues = {};
+
+		m_aValues.Clear();
 		AddValue("#TTT_RSP-Attribute_Faction_Everyone");
 
 		FactionManager factionManager = GetGame().GetFactionManager();
@@ -166,9 +193,13 @@ class TTT_RSP_CategoriesEditorAttribute : SCR_BaseMultiSelectPresetsEditorAttrib
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Keeps the array, for the same reason as TTT_RSP_FactionEditorAttribute.FillValues
 	override protected void CreatePresets()
 	{
-		m_aValues = {};
+		if (!m_aValues)
+			m_aValues = {};
+
+		m_aValues.Clear();
 
 		array<TTT_RSP_ECategory> categories = {};
 		GetCategories(categories);

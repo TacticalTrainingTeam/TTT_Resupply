@@ -4,7 +4,7 @@ How to work on TTT Resupply. What the mod does is in the [README](README.md).
 
 ## Set up
 
-1. Clone this repository.
+1. Clone this repository and download [ACE Core Dev](https://reforger.armaplatform.com/workshop/65AD7D0D9941A380) from the Workshop.
 2. In the Arma Reforger Tools launcher, add both existing projects: `addon/addon.gproj` and `dev/addon.gproj`.
 3. Open **TTT Resupply Dev**. It loads the mod as well.
 4. Open the Script Editor and compile the scripts.
