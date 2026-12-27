@@ -112,6 +112,48 @@ StringTable {
    Author "TTT"
    LastChanged "TTT"
   }
+  CustomStringTableItem {
+   Id "TTT_RSP-UserAction_CarryCrate"
+   Target_en_us "Carry crate"
+   Target_de_de "Kiste tragen"
+   Author "TTT"
+   LastChanged "TTT"
+  }
+  CustomStringTableItem {
+   Id "TTT_RSP-UserAction_DragCrate"
+   Target_en_us "Drag crate"
+   Target_de_de "Kiste ziehen"
+   Author "TTT"
+   LastChanged "TTT"
+  }
+  CustomStringTableItem {
+   Id "TTT_RSP-UserAction_PutDownCrate"
+   Target_en_us "Put down crate"
+   Target_de_de "Kiste absetzen"
+   Author "TTT"
+   LastChanged "TTT"
+  }
+  CustomStringTableItem {
+   Id "TTT_RSP-CannotPerform_Packing"
+   Target_en_us "Crate is being packed"
+   Target_de_de "Kiste wird gepackt"
+   Author "TTT"
+   LastChanged "TTT"
+  }
+  CustomStringTableItem {
+   Id "TTT_RSP-Attribute_EmptyCrates_Name"
+   Target_en_us "Resupply: Empty crates"
+   Target_de_de "Nachschub: Leere Kisten"
+   Author "TTT"
+   LastChanged "TTT"
+  }
+  CustomStringTableItem {
+   Id "TTT_RSP-Attribute_EmptyCrates_Description"
+   Target_en_us "Players can also request empty crates of the selected types. They do not use up the stock."
+   Target_de_de "Spieler können auch leere Kisten der ausgewählten Arten anfordern. Sie verbrauchen keinen Bestand."
+   Author "TTT"
+   LastChanged "TTT"
+  }
   CustomStringTableItem "{14B48E9368E90B35}" {
    Id "TTT_RSP-CannotPerform_NotAvailable"
    Target_en_us "Not available"

@@ -29,11 +29,56 @@ GenericEntity : "{9C4642487946A666}Prefabs/Props/Military/AmmoBoxes/EquipmentBox
   }
   TTT_RSP_CrateComponent "{A7EA297061414373}" {
   }
+  TTT_RSP_CarriableCrateComponent "{6B36935FD8F7710C}" {
+   m_AttachmentPoint PointInfo "{6B36935FD8F77537}" {
+    PivotID "Scene_Root"
+    Offset 0 0.8 0.65
+   }
+   m_fCarrierSpeedLimit 0.5
+   m_bCarrierAllowJumping 0
+   m_DragPoint PointInfo "{6B36935FD8F7769E}" {
+    PivotID "Scene_Root"
+    Offset 0 0 1
+   }
+  }
   ActionsManagerComponent "{5476B36C403D4CC0}" {
    Enabled 1
+   additionalActions {
+    TTT_RSP_CarryCrateAction "{6B36935FD8F777CD}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{6B36935FD8F778D9}" {
+      Name "#TTT_RSP-UserAction_CarryCrate"
+     }
+     "Sort Priority" 20
+    }
+    TTT_RSP_CarryCrateAction "{6B36935FD8F77A29}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{6B36935FD8F77B3A}" {
+      Name "#TTT_RSP-UserAction_DragCrate"
+     }
+     "Sort Priority" 21
+     m_eAction DRAG
+    }
+    TTT_RSP_CarryCrateAction "{6B36935FD8F77C09}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo UIInfo "{6B36935FD8F77D00}" {
+      Name "#TTT_RSP-UserAction_PutDownCrate"
+     }
+     "Sort Priority" 22
+     m_eAction PUT_DOWN
+    }
+   }
   }
   RplComponent "{5476B36C54387F41}" {
    Enabled 1
+  }
+  Hierarchy "{6B36935FD8F77E1F}" {
   }
  }
 }
