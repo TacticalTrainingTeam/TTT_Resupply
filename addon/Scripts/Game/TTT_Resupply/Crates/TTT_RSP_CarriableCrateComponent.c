@@ -122,7 +122,9 @@ class TTT_RSP_CarriableCrateComponent : ACE_CarriableEntityComponent
 	protected void UpdateWeight()
 	{
 		float weight = GetWeight();
-		if (Math.AbsFloat(weight - m_fWeight) < WEIGHT_STEP)
+		if (Math.AbsFloat(weight - m_fWeight) < WEIGHT_STEP
+			&& (m_fMaxCarryWeight <= 0 || (weight > m_fMaxCarryWeight) == (m_fWeight > m_fMaxCarryWeight))
+			&& (m_fMaxDragWeight <= 0 || (weight > m_fMaxDragWeight) == (m_fWeight > m_fMaxDragWeight)))
 			return;
 
 		m_fWeight = weight;
